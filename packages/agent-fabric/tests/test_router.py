@@ -149,10 +149,11 @@ def test_policy_merges_defaults(tmp_path):
 
 
 def test_memory_guard_refuses_impossible_fleet(tmp_path, monkeypatch):
-    big = tmp_path / "huge.gguf"
-    # sparse file: apparent size 500GB without using disk
-    with open(big, "wb") as f:
-        f.truncate(500 * 2**30)
+    # Shrink the reported memory, not grow the file: a 500GB file is only sparse on some filesystems,
+    # and the real reading exists on Linux only.
+    monkeypatch.delenv("SPEC_AGENTS_MEM_GUARD", raising=False)
+    monkeypatch.setattr("agent_fabric.llm.router._mem_available_bytes", lambda: 2**28)
+    big = _gguf(tmp_path, "huge.gguf")
     (tmp_path / "dist").mkdir()
     (tmp_path / "dist" / "main.js").write_text("//")
     models = ModelsConfig.model_validate({"local-planner": {"gguf": str(big)}})
