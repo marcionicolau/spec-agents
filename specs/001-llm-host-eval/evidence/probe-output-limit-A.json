@@ -1,0 +1,13 @@
+{
+  "probe": "output-limit",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "completion_tokens": 1684,
+    "finish_reason": "stop",
+    "text_chars": 8534,
+    "note": "finish_reason 'stop' with hit length cap would mean silent truncation risk"
+  },
+  "raw_excerpt": "77). Exploratory data analysis.\n\nNote: This essay is a comprehensive exploration of the history of statistics, but it is not an exhaustive list of every single contributor or development in the field.",
+  "ran_at": "2026-12-23T13:23:24.960641+00:00"
+}

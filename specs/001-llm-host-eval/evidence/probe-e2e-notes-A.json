@@ -1,0 +1,15 @@
+{
+  "probe": "e2e-notes",
+  "arm": "A",
+  "wall_s": 43.7,
+  "verdict": "pass",
+  "observed": {
+    "returncode": 0,
+    "report_chars": 1742,
+    "llm_calls": 3,
+    "aliases_used": [],
+    "stderr_tail": ""
+  },
+  "raw_excerpt": "# Digest this transcript: summarise and extract action items\n\nusage: {'agent_runs': 1, 'delegations': 0, 'llm_calls': 3}\n\n```\n- note_taker [planner] ok: The meeting discussed the crop trial planning. The nitrogen trial blocks were planted and yield anal\n```\n\n## note_taker \u00b7 planner \u00b7 ok\n\n**The meeting discussed the crop trial planning. The nitrogen trial blocks were planted and yield analysis is needed before a co-op meeting on the 28th. Rain gauge issues in block C were addressed by flagging unreliable data. A summary of dro | {\"actions\": [{\"owner\": \"Carla\", \"task\": \"summary of drone imagery for north plots\"}, {\"owner\": \"Bruno\", \"task\": \"cleaning the soil nutrient table\", \"due\": \"Friday\"}, {\"owner\": \"unassigned\", \"task\": \"warn the team about the phosphate deficit**\n\n_planner: llm_\n\n- **sd** \u2014 The meeting discussed the crop trial planning. The nitrogen trial blocks were planted and yield analysis is needed before a co-op meeting on the 28th. Rain gauge issues in block C were addressed by flagging unreliable data. A summary of dro\n  - See the result for details.\n- **ea** \u2014 {\"actions\": [{\"owner\": \"Carla\", \"task\": \"summary of drone imagery for north plots\"}, {\"owner\": \"Bruno\", \"task\": \"cleaning the soil nutrient table\", \"due\": \"Friday\"}, {\"owner\": \"unassigned\", \"task\": \"warn the team about the phosphate deficit\n  - See the result for details.\n  - \u26a0 extra keys ignored: ['decisions']\n\n## Trace\n\n| t (s) | agent | event | detail |\n|---|---|---|---|\n| 0.000 | note_taker | start | Dig",
+  "ran_at": "2026-12-23T13:23:52.581546+00:00"
+}

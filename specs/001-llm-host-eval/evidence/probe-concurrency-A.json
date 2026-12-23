@@ -1,0 +1,62 @@
+{
+  "probe": "concurrency",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "parallel": 4,
+    "ok": 4,
+    "total_wall_s": 38.29,
+    "per_request": [
+      {
+        "i": 0,
+        "ok": true,
+        "wall_s": 36.63,
+        "usage": {
+          "completion_tokens": 90,
+          "prompt_tokens": 42,
+          "total_tokens": 132,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        }
+      },
+      {
+        "i": 1,
+        "ok": true,
+        "wall_s": 34.49,
+        "usage": {
+          "completion_tokens": 69,
+          "prompt_tokens": 42,
+          "total_tokens": 111,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        }
+      },
+      {
+        "i": 2,
+        "ok": true,
+        "wall_s": 38.29,
+        "usage": {
+          "completion_tokens": 69,
+          "prompt_tokens": 42,
+          "total_tokens": 111,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        }
+      },
+      {
+        "i": 3,
+        "ok": true,
+        "wall_s": 33.15,
+        "usage": {
+          "completion_tokens": 69,
+          "prompt_tokens": 42,
+          "total_tokens": 111,
+          "completion_tokens_details": null,
+          "prompt_tokens_details": null
+        }
+      }
+    ]
+  },
+  "raw_excerpt": "",
+  "ran_at": "2026-12-23T13:19:08.893613+00:00"
+}

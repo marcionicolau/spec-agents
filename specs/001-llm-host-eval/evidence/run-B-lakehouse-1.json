@@ -3,7 +3,7 @@
   "domain": "lakehouse",
   "backend": {
     "kind": "llm-host",
-    "url": "http://127.0.0.1:42873/v1",
+    "url": "http://127.0.0.1:41403/v1",
     "version": "engine-services/1",
     "device": "see hardware.md"
   },
@@ -13,8 +13,8 @@
     "local-fast": "same"
   },
   "hardware": "see hardware.md",
-  "started_at": "2026-12-23T12:14:23.656559+00:00",
-  "finished_at": "2026-12-23T12:23:28.597369+00:00",
+  "started_at": "2026-12-23T13:07:36.479904+00:00",
+  "finished_at": "2026-12-23T13:18:33.501818+00:00",
   "cases": [
     {
       "id": "csv_ingest",
@@ -22,23 +22,27 @@
       "score": 0.0,
       "llm_calls": null,
       "correction_attempts": null,
-      "wall_s": 180.35,
+      "wall_s": 366.04,
       "errors": [
-        "dependency: LiteLLM proxy is unreachable"
+        "llm_output: No valid output after 3 attempt(s)"
       ],
       "components": []
     },
     {
       "id": "api_ingest",
-      "passed": false,
-      "score": 0.0,
+      "passed": true,
+      "score": 0.85,
       "llm_calls": null,
-      "correction_attempts": null,
-      "wall_s": 180.29,
-      "errors": [
-        "dependency: LiteLLM proxy is unreachable"
-      ],
-      "components": []
+      "correction_attempts": 2,
+      "wall_s": 104.56,
+      "errors": [],
+      "components": [
+        "source_inspect",
+        "medallion_design",
+        "ingest_to_lakehouse",
+        "airflow_dag_render",
+        "dag_check"
+      ]
     },
     {
       "id": "design_only",
@@ -46,14 +50,14 @@
       "score": 0.0,
       "llm_calls": null,
       "correction_attempts": null,
-      "wall_s": 180.14,
+      "wall_s": 183.0,
       "errors": [
-        "dependency: LiteLLM proxy is unreachable"
+        "llm_output: No valid output after 3 attempt(s)"
       ],
       "components": []
     }
   ],
   "suite_passed": false,
-  "crashes": 3,
+  "crashes": 0,
   "repeat": 1
 }

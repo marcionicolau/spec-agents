@@ -12,8 +12,8 @@
     "local-fast": "qwen2.5:7b-instruct"
   },
   "hardware": "see hardware.md",
-  "started_at": "2026-12-23T12:23:30.961118+00:00",
-  "finished_at": "2026-12-23T12:24:28.892695+00:00",
+  "started_at": "2026-12-23T13:09:12.675456+00:00",
+  "finished_at": "2026-12-23T13:16:59.749264+00:00",
   "cases": [
     {
       "id": "review_executor",
@@ -21,7 +21,7 @@
       "score": 0.0,
       "llm_calls": null,
       "correction_attempts": null,
-      "wall_s": 57.5,
+      "wall_s": 180.85,
       "errors": [
         "dependency: LiteLLM proxy is unreachable"
       ],
@@ -33,14 +33,14 @@
       "score": 0.0,
       "llm_calls": null,
       "correction_attempts": null,
-      "wall_s": 0.0,
+      "wall_s": 282.77,
       "errors": [
-        "dependency: LiteLLM proxy is unreachable"
+        "llm_output: No valid output after 3 attempt(s)"
       ],
       "components": []
     }
   ],
   "suite_passed": false,
-  "crashes": 2,
+  "crashes": 1,
   "repeat": 1
 }

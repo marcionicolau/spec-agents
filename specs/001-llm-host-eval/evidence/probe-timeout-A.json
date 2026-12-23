@@ -1,0 +1,10 @@
+{
+  "probe": "timeout",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "client_timeout_s": 15
+  },
+  "raw_excerpt": "client TimeoutError after 15.0s (server keeps generating \u2014 connection dropped)",
+  "ran_at": "2026-12-23T13:23:44.160475+00:00"
+}

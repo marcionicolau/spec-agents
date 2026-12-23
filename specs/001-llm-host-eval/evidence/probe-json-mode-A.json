@@ -1,0 +1,12 @@
+{
+  "probe": "json-mode",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "valid_first_try": 20,
+    "of": 20,
+    "failures": 0
+  },
+  "raw_excerpt": "",
+  "ran_at": "2026-12-23T13:18:25.238461+00:00"
+}

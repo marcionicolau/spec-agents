@@ -1,0 +1,42 @@
+{
+  "probe": "concurrency",
+  "arm": "B",
+  "verdict": "degraded",
+  "observed": {
+    "parallel": 4,
+    "ok": 1,
+    "total_wall_s": 15.19,
+    "per_request": [
+      {
+        "i": 0,
+        "ok": false,
+        "wall_s": 12.29,
+        "error": "HTTP Error 500: Internal Server Error"
+      },
+      {
+        "i": 1,
+        "ok": false,
+        "wall_s": 12.29,
+        "error": "HTTP Error 500: Internal Server Error"
+      },
+      {
+        "i": 2,
+        "ok": false,
+        "wall_s": 12.29,
+        "error": "HTTP Error 500: Internal Server Error"
+      },
+      {
+        "i": 3,
+        "ok": true,
+        "wall_s": 15.19,
+        "usage": {
+          "prompt_tokens": 42,
+          "completion_tokens": 68,
+          "total_tokens": 110
+        }
+      }
+    ]
+  },
+  "raw_excerpt": "",
+  "ran_at": "2026-12-23T13:19:46.323103+00:00"
+}
