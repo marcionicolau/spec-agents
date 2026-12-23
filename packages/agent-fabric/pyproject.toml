@@ -36,7 +36,8 @@ Repository = "https://github.com/marcionicolau/spec-agents"
 agent-fabric = "agent_fabric.cli:main"
 
 [project.optional-dependencies]
-all = ["spec-agents-core[tabular,pydantic-ai,dspy,crewai,langchain,otel]"]
+acp = ["agent-client-protocol>=1.0,<2"]
+all = ["spec-agents-core[acp,tabular,pydantic-ai,dspy,crewai,langchain,otel]"]
 crewai = ["crewai>=0.100"]
 dspy = ["dspy>=3.0"]
 langchain = ["langchain-core>=0.3"]
