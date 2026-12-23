@@ -1,1 +1,3 @@
 + .venv/bin/python examples/evals/llmhost/run.py --arm C --domain statistics
+wrote specs/001-llm-host-eval/evidence/run-C-statistics-1.json  cases=4 passed=1/4 crashes=0
++ .venv/bin/python examples/evals/llmhost/run.py --arm A --domain coworker
