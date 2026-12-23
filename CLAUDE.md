@@ -56,7 +56,7 @@ packages/<pkg>/tests/    pack tests;  packages/<pkg>/config/  pack demo agent tr
 tests/                   cross-package suite (core + statistics + text packs)
 examples/                research_team, notes (code-free domain), docs (scripts embedded in the guide site, run by tests), evals, run_demo.py, run_evals.py
 website/                 Docusaurus user guide (Node 22+, pnpm); docs/ is the MkDocs contributor guide + API reference
-config/models.example.yaml   alias→GGUF example;   host/   llm-host (git submodule, bavard-io/llm-host);   tools/check_wheels.py;   justfile;   docs/
+config/models.example.yaml   alias→GGUF example;   host/   llm-host (git submodule, bavard-io/souffleur);   tools/check_wheels.py;   justfile;   docs/
 ```
 
 ---

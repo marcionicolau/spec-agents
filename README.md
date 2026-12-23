@@ -13,7 +13,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/marcionicolau/spec-agents)](https://github.com/marcionicolau/spec-agents/commits/main)
 
 A **domain-agnostic core** for spec-driven pipelines and **hierarchical agent trees with sub-agents**, running on local LLMs
-(served directly by [**llm-host**](https://github.com/bavard-io/llm-host), a git submodule in `host/` — no proxy, no external service) and integrating **Pydantic/PydanticAI**, **DSPy**, **CrewAI** and **LangChain**.
+(served directly by [**Souffleur**](https://github.com/bavard-io/souffleur) (`llm-host`), a git submodule in `host/` — no proxy, no external service) and integrating **Pydantic/PydanticAI**, **DSPy**, **CrewAI** and **LangChain**.
 Statistics, lakehouse, coworker and text are independent _domain packs_; the core imports none of them, and `packages/text-pack`
 shows it works for any domain.
 
