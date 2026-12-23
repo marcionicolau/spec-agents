@@ -96,7 +96,7 @@ class ModelRouter:
         entry = self._models.aliases.get(alias)
         gguf = self._gguf_for(entry)
         instance = self._instance_for(gguf, ctx=(entry.ctx if entry else 16384))
-        timeout = (entry.timeout_s if entry and entry.timeout_s else self._models.defaults.timeout_s)
+        timeout = entry.timeout_s if entry and entry.timeout_s else self._models.defaults.timeout_s
         return Endpoint(base_url=instance.url.rstrip("/"), api_key=instance.token, alias=alias, timeout_s=timeout)
 
     def policy(self, alias: str) -> tuple[int, list[str]]:
@@ -111,7 +111,11 @@ class ModelRouter:
             if not gguf.is_file():
                 raise DependencyError(
                     f"model file not found: {gguf}",
-                    [ErrorDetail(type="missing_gguf", msg=str(gguf), hint="place the GGUF there or fix fabric.md models:")],
+                    [
+                        ErrorDetail(
+                            type="missing_gguf", msg=str(gguf), hint="place the GGUF there or fix fabric.md models:"
+                        )
+                    ],
                 )
             return gguf
         return self._discover_default_gguf()
@@ -178,7 +182,13 @@ class ModelRouter:
         if not main_js.is_file():
             raise DependencyError(
                 "vendored host runtime missing",
-                [ErrorDetail(type="host_missing", msg=str(main_js), hint="repository incomplete — host/dist/main.js should be committed")],
+                [
+                    ErrorDetail(
+                        type="host_missing",
+                        msg=str(main_js),
+                        hint="repository incomplete — host/dist/main.js should be committed",
+                    )
+                ],
             )
         runtime_dir = Path(tempfile.mkdtemp(prefix="spec-agents-host-"))
         env = dict(

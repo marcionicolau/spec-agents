@@ -11,7 +11,7 @@ from agent_fabric.agents.spec import ModelsConfig
 from agent_fabric.errors import DependencyError
 from agent_fabric.llm.router import ModelRouter
 
-FAKE_HOST = r'''
+FAKE_HOST = r"""
 import json, os, socket, sys, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -30,7 +30,7 @@ port = srv.server_address[1]
 with open(os.path.join(runtime, "model.json"), "w") as f:
     json.dump({"url": f"http://127.0.0.1:{port}/v1", "token": "fake-token", "pid": pid}, f)
 srv.serve_forever()
-'''
+"""
 
 
 @pytest.fixture
@@ -137,7 +137,11 @@ def test_no_model_anywhere_is_actionable(tmp_path, monkeypatch):
 
 def test_policy_merges_defaults(tmp_path):
     models = ModelsConfig.model_validate(
-        {"defaults": {"retries": 2}, "local-planner": {"gguf": "x.gguf", "retries": 5, "fallbacks": ["local-fast"]}, "local-fast": {"gguf": "y.gguf"}}
+        {
+            "defaults": {"retries": 2},
+            "local-planner": {"gguf": "x.gguf", "retries": 5, "fallbacks": ["local-fast"]},
+            "local-fast": {"gguf": "y.gguf"},
+        }
     )
     router = ModelRouter(models, config_dir=tmp_path)
     assert router.policy("local-planner") == (5, ["local-fast"])
