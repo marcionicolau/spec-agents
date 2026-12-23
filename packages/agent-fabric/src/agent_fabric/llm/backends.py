@@ -13,11 +13,14 @@ import urllib.error
 import urllib.request
 from collections import deque
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from pydantic import BaseModel, Field
 
 from ..errors import DependencyError, ErrorDetail
+
+if TYPE_CHECKING:
+    from .router import ModelRouter
 
 type Message = dict[str, str]
 
@@ -137,7 +140,7 @@ class HostBackend:
     ``settings.base_url``/``api_key`` are used (tests, custom deployments).
     """
 
-    def __init__(self, settings: LLMSettings | None = None, router: object | None = None) -> None:
+    def __init__(self, settings: LLMSettings | None = None, router: ModelRouter | None = None) -> None:
         self.s = settings or LLMSettings()
         self.router = router
 

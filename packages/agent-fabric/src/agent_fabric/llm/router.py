@@ -10,6 +10,7 @@ import json
 import os
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -47,6 +48,23 @@ class HostInstance:
 
 
 def _pid_alive(pid: int) -> bool:
+    if sys.platform == "win32":
+        # os.kill(pid, 0) is not a probe on Windows: signal 0 is CTRL_C_EVENT, which interrupts the console group.
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel32.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+        if not handle:
+            return False
+        try:
+            return kernel32.WaitForSingleObject(handle, 0) == 0x102  # WAIT_TIMEOUT: still running
+        finally:
+            kernel32.CloseHandle(handle)
     try:
         os.kill(pid, 0)
     except OSError:
@@ -71,7 +89,7 @@ class ModelRouter:
     launched are terminated on `close` (or context exit); pre-existing instances are adopted, never killed.
     """
 
-    def __init__(self, models, config_dir: Path | None = None, host_root: Path | None = None) -> None:
+    def __init__(self, models, config_dir: str | Path | None = None, host_root: Path | None = None) -> None:
         self._models = models  # ModelsConfig
         self._config_dir = Path(config_dir) if config_dir else Path.cwd()
         self._host_root = Path(host_root) if host_root else _HOST_ROOT
@@ -96,7 +114,7 @@ class ModelRouter:
         entry = self._models.aliases.get(alias)
         gguf = self._gguf_for(entry)
         instance = self._instance_for(gguf, ctx=(entry.ctx if entry else 16384))
-        timeout = (entry.timeout_s if entry and entry.timeout_s else self._models.defaults.timeout_s)
+        timeout = entry.timeout_s if entry and entry.timeout_s else self._models.defaults.timeout_s
         return Endpoint(base_url=instance.url.rstrip("/"), api_key=instance.token, alias=alias, timeout_s=timeout)
 
     def policy(self, alias: str) -> tuple[int, list[str]]:
@@ -111,7 +129,11 @@ class ModelRouter:
             if not gguf.is_file():
                 raise DependencyError(
                     f"model file not found: {gguf}",
-                    [ErrorDetail(type="missing_gguf", msg=str(gguf), hint="place the GGUF there or fix fabric.md models:")],
+                    [
+                        ErrorDetail(
+                            type="missing_gguf", msg=str(gguf), hint="place the GGUF there or fix fabric.md models:"
+                        )
+                    ],
                 )
             return gguf
         return self._discover_default_gguf()
@@ -178,7 +200,14 @@ class ModelRouter:
         if not main_js.is_file():
             raise DependencyError(
                 "model host runtime missing",
-                [ErrorDetail(type="host_missing", msg=str(main_js), hint="host/ is a git submodule: run `git submodule update --init` in the repository, or set SPEC_AGENTS_HOST_DIR")],
+                [
+                    ErrorDetail(
+                        type="host_missing",
+                        msg=str(main_js),
+                        hint="host/ is a git submodule: run `git submodule update --init` in the repository, "
+                        "or set SPEC_AGENTS_HOST_DIR",
+                    )
+                ],
             )
         runtime_dir = Path(tempfile.mkdtemp(prefix="spec-agents-host-"))
         env = dict(

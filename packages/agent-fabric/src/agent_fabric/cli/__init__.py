@@ -39,7 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     Subcommands: ``run``, ``lint``, ``catalog``, ``agents`` and ``export-skills``. Returned separately from `main` so it can be tested and
     used to generate the CLI reference.
     """
-    ap = argparse.ArgumentParser(prog="agent-fabric", description="Spec-driven pipelines and agents over the vendored llm-host.")
+    ap = argparse.ArgumentParser(
+        prog="agent-fabric", description="Spec-driven pipelines and agents over the vendored llm-host."
+    )
     sub = ap.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run an agent tree on an instruction (live view on a terminal)")

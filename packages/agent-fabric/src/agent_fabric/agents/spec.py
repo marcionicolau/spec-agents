@@ -140,7 +140,9 @@ class AgentsConfig(BaseModel):
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
     models: ModelsConfig = Field(default_factory=ModelsConfig)
-    config_dir: str | None = Field(None, exclude=True, description="directory the config was loaded from (resolves relative GGUFs); not user-set")
+    config_dir: str | None = Field(
+        None, exclude=True, description="directory the config was loaded from (resolves relative GGUFs); not user-set"
+    )
     budget: BudgetSettings = Field(default_factory=BudgetSettings)
     root: str | None = None
     skill_dirs: list[str] = Field(

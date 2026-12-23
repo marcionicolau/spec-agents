@@ -189,9 +189,7 @@ class PydanticAIPlanner:
         if router is not None:
             ep = router.endpoint(self.s.planner_model)
             base_url, api_key = ep.base_url, ep.api_key
-        return OpenAIChatModel(
-            self.s.planner_model, provider=OpenAIProvider(base_url=base_url, api_key=api_key)
-        )
+        return OpenAIChatModel(self.s.planner_model, provider=OpenAIProvider(base_url=base_url, api_key=api_key))
 
     def plan(self, objective: str, inputs: PipelineInputs, memory_context: str = "") -> PlanningOutcome:
         """Plan a pipeline for ``objective`` over the declared ``inputs``.
