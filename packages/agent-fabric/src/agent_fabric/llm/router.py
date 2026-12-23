@@ -71,7 +71,7 @@ class ModelRouter:
     launched are terminated on `close` (or context exit); pre-existing instances are adopted, never killed.
     """
 
-    def __init__(self, models, config_dir: Path | None = None, host_root: Path | None = None) -> None:
+    def __init__(self, models, config_dir: str | Path | None = None, host_root: Path | None = None) -> None:
         self._models = models  # ModelsConfig
         self._config_dir = Path(config_dir) if config_dir else Path.cwd()
         self._host_root = Path(host_root) if host_root else _HOST_ROOT
