@@ -71,7 +71,7 @@ def test_endpoint_launches_and_resolves(fake_node, tmp_path):
     (tmp_path / "dist").mkdir()
     (tmp_path / "dist" / "main.js").write_text("//")
     ep = router.endpoint("local-planner")
-    assert ep.base_url.startswith("http://127.0.0.1:")
+    assert ep.base_url.startswith("http://127.0.0.1:") and ep.base_url.endswith("/v1")
     assert ep.api_key == "fake-token"
     assert ep.timeout_s == 300.0
     # second call reuses the live instance (no relaunch)
@@ -123,7 +123,7 @@ def test_auto_discovery_picks_largest_gguf(fake_node, tmp_path):
     big.write_bytes(b"\0" * 2000)
     router = ModelRouter(ModelsConfig(), config_dir=tmp_path, host_root=tmp_path)
     ep = router.endpoint("local-planner")  # unknown alias → default discovery
-    assert ep.base_url.startswith("http://127.0.0.1:")
+    assert ep.base_url.startswith("http://127.0.0.1:") and ep.base_url.endswith("/v1")
     inst = next(iter(router._instances.values()))
     assert inst.gguf == big.resolve()
     router.close()

@@ -96,7 +96,7 @@ class ModelRouter:
         gguf = self._gguf_for(entry)
         instance = self._instance_for(gguf, ctx=(entry.ctx if entry else 16384))
         timeout = (entry.timeout_s if entry and entry.timeout_s else self._models.defaults.timeout_s)
-        return Endpoint(base_url=instance.url.rstrip("/") + "/v1", api_key=instance.token, alias=alias, timeout_s=timeout)
+        return Endpoint(base_url=instance.url.rstrip("/"), api_key=instance.token, alias=alias, timeout_s=timeout)
 
     def policy(self, alias: str) -> tuple[int, list[str]]:
         """Effective (retries, fallback aliases) for an alias."""

@@ -1,7 +1,7 @@
 """Planner regression evals (see agent_fabric.evals).
 
 python examples/run_evals.py --mode rules   # deterministic baseline (stats_rules), no LLM
-python examples/run_evals.py --mode live    # the 'statistician' agent's planner via the LiteLLM proxy
+python examples/run_evals.py --mode live    # the 'statistician' agent's planner via the vendored llm-host (auto-launched)
 python examples/run_evals.py --domain lakehouse --mode live   # 'dag_engineer' (packages/lakehouse/config)
 python examples/run_evals.py --domain coworker --mode live    # 'context_scout' (packages/coworker/config)
 """
@@ -51,7 +51,10 @@ def evaluate(domain: str = "statistics", mode: str = "rules"):
         }
     if mode == "live":
         cfg = AgentsConfig.load(ROOT / agents_dir)
-        planner = LLMPlanner(HostBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
+        from agent_fabric.llm.router import ModelRouter
+
+        router = ModelRouter(cfg.models, config_dir=cfg.config_dir)
+        planner = LLMPlanner(HostBackend(cfg.llm, router=router), registry, cfg.llm, cfg.agents[agent].domains)
     else:
         planner = StatsRulePlanner(registry)
     return evaluate_planner(planner, cases, inputs)

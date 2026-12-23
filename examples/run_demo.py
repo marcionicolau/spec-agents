@@ -2,7 +2,7 @@
 
     python examples/run_demo.py --mode scripted   # simulated small-model mistakes -> self-correction at every level
     python examples/run_demo.py --mode offline    # proxy "down": router -> rules, planner -> stats_rules
-    python examples/run_demo.py --mode live       # LiteLLM proxy :4000 -> Ollama
+    python examples/run_demo.py --mode live       # vendored llm-host, auto-launched by the shim
     python examples/run_demo.py --mode crew       # same tree mapped onto a hierarchical CrewAI crew
 
 For day-to-day runs prefer the CLI (live view on a terminal):
@@ -136,7 +136,7 @@ def scripted_backend() -> ScriptedBackend:
 
 class DownBackend:
     def complete(self, *a, **k):
-        raise DependencyError("LiteLLM proxy is unreachable", [ErrorDetail(type="connection_error", msg="refused")])
+        raise DependencyError("model host is unreachable", [ErrorDetail(type="connection_error", msg="refused")])
 
 
 def main() -> None:

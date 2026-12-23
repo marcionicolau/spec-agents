@@ -2,8 +2,6 @@
 root: note_taker
 skill_dirs: [./skills]          # code-free domain: plain SKILL.md files, no Python package
 llm:
-  base_url: http://localhost:4000/v1
-  api_key: sk-local-dev         # or env LITELLM_API_KEY
   planner_model: local-planner
   interpreter_model: local-writer
   repair_model: local-fast

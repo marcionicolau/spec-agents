@@ -171,6 +171,48 @@ def cmd_agents(a: Any, console: Console) -> int:
     return 0
 
 
+def cmd_host(a: Any, console: Console) -> int:
+    """Inspect or launch the vendored model-host fleet for a config dir."""
+    from ..llm.router import ModelRouter, probe_health
+
+    config = AgentsConfig.load(a.config)
+    router = ModelRouter(config.models, config_dir=config.config_dir or Path(a.config).resolve())
+    action = getattr(a, "host_action", "status")
+    if action == "launch":
+        console.print("[dim]launching host fleet in the foreground — Ctrl-C stops it[/]")
+        try:
+            aliases = list(config.models.aliases) or ["local-planner"]
+            for alias in aliases:
+                ep = router.endpoint(alias)
+                console.print(f"[green]ready[/] {alias}: {ep.base_url}")
+            console.print("serving — Ctrl-C to stop")
+            import time
+
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            console.print("[yellow]stopping[/]")
+            return 0
+        finally:
+            router.close()
+    aliases = list(config.models.aliases)
+    if not aliases:
+        console.print("[dim]no models: aliases in fabric.md — all aliases share the largest GGUF in ./models/[/]")
+        aliases = ["local-planner"]
+    rows = []
+    for alias in aliases:
+        try:
+            ep = router.endpoint(alias)
+            health = probe_health(ep.base_url, ep.api_key)
+            rows.append((alias, ep.base_url, "healthy" if health else "unreachable"))
+        except DependencyError as exc:
+            rows.append((alias, "-", f"error: {exc.details[0].type}"))
+    router.close()
+    for alias, url, state in rows:
+        console.print(f"{alias}\t{url}\t{state}")
+    return 0 if all("healthy" in r[2] for r in rows) else 1
+
+
 def main(argv: list[str]) -> int:  # pragma: no cover - entry via cli.main
     from . import main as _main
 

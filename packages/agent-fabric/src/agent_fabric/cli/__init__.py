@@ -82,6 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--out", required=True, help="output directory (one <kebab-name>/SKILL.md per skill)")
     _common(export)
 
+    host = sub.add_parser("host", help="inspect or launch the vendored model-host fleet (auto-launched by run)")
+    host.add_argument("host_action", nargs="?", default="status", choices=["status", "launch"])
+    host.add_argument("config", help="config directory (fabric.md + agents/)")
+
     return ap
 
 
@@ -104,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         "catalog": commands.cmd_catalog,
         "agents": commands.cmd_agents,
         "export-skills": commands.cmd_export_skills,
+        "host": commands.cmd_host,
     }[a.command]
     try:
         return fn(a, console)
