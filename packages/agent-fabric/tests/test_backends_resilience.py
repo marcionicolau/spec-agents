@@ -33,6 +33,9 @@ class StubRouter:
 def ok_server(text: str):
     class H(BaseHTTPRequestHandler):
         def do_POST(self):
+            self.rfile.read(
+                int(self.headers["Content-Length"])
+            )  # closing with unread data resets the connection on Windows
             body = json.dumps({"choices": [{"message": {"content": text}}]}).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
@@ -52,6 +55,9 @@ def flaky_server(failures: int):
 
     class H(BaseHTTPRequestHandler):
         def do_POST(self):
+            self.rfile.read(
+                int(self.headers["Content-Length"])
+            )  # closing with unread data resets the connection on Windows
             state["n"] += 1
             if state["n"] <= failures:
                 self.send_response(500)
@@ -116,6 +122,9 @@ def test_all_aliases_fail_raises_last_error():
 def test_bad_response_not_retried():
     class H(BaseHTTPRequestHandler):
         def do_POST(self):
+            self.rfile.read(
+                int(self.headers["Content-Length"])
+            )  # closing with unread data resets the connection on Windows
             body = b'{"unexpected": true}'
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
