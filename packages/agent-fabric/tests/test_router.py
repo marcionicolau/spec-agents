@@ -144,3 +144,18 @@ def test_policy_merges_defaults(tmp_path):
     router = ModelRouter(models, config_dir=tmp_path)
     assert router.policy("local-planner") == (5, ["local-fast"])
     assert router.policy("local-fast") == (2, [])
+
+
+def test_memory_guard_refuses_impossible_fleet(tmp_path, monkeypatch):
+    big = tmp_path / "huge.gguf"
+    # sparse file: apparent size 500GB without using disk
+    with open(big, "wb") as f:
+        f.truncate(500 * 2**30)
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / "main.js").write_text("//")
+    models = ModelsConfig.model_validate({"local-planner": {"gguf": str(big)}})
+    router = ModelRouter(models, config_dir=tmp_path, host_root=tmp_path)
+    with pytest.raises(DependencyError) as exc:
+        router.endpoint("local-planner")
+    assert exc.value.details[0].type == "oom_guard"
+    assert "memory" in exc.value.details[0].hint.lower() or "models" in exc.value.details[0].hint.lower()

@@ -154,6 +154,27 @@ class HostBackend:
         ``model`` defaults to the planner alias of the settings. Raises `DependencyError` with a hint for an HTTP error (``http_error``), an unreachable
         proxy (``connection_error``) or an unexpected response shape (``bad_response``).
         """
+        aliases = self._attempt_chain(model)
+        last_error: DependencyError | None = None
+        for alias in aliases:
+            retries, _ = self._policy(alias)
+            for attempt in range(1 + retries):
+                try:
+                    return self._complete_once(messages, alias, json_mode, temperature)
+                except DependencyError as exc:
+                    if exc.details and exc.details[0].type == "bad_response":
+                        raise  # host answered garbage — retrying identical bytes won't help
+                    last_error = exc
+        assert last_error is not None  # aliases is never empty
+        raise last_error
+
+    def _complete_once(
+        self,
+        messages: list[Message],
+        model: str | None,
+        json_mode: bool,
+        temperature: float | None,
+    ) -> str:
         req = self._request(messages, model, json_mode, temperature, stream=False)
         try:
             with urllib.request.urlopen(req, timeout=self._timeout(model)) as resp:
@@ -166,6 +187,19 @@ class HostBackend:
             raise DependencyError(
                 "Unexpected response shape from host", [ErrorDetail(type="bad_response", msg=str(payload)[:300])]
             ) from exc
+
+    def _attempt_chain(self, model: str | None) -> list[str | None]:
+        """Aliases to try in order: the requested one, then its configured fallbacks (router only)."""
+        if self.router is None:
+            return [model]
+        first = model or self.s.planner_model
+        _, fallbacks = self._policy(first)
+        return [first, *fallbacks]
+
+    def _policy(self, alias: str | None) -> tuple[int, list[str]]:
+        if self.router is not None and hasattr(self.router, "policy"):
+            return self.router.policy(alias or self.s.planner_model)
+        return 0, []
 
     async def acomplete(
         self,
