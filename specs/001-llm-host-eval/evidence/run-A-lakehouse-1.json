@@ -1,0 +1,62 @@
+{
+  "arm": "A",
+  "domain": "lakehouse",
+  "backend": {
+    "kind": "litellm-proxy",
+    "url": "http://localhost:4000/v1",
+    "version": "as-deployed"
+  },
+  "models": {
+    "local-planner": "qwen2.5:14b-instruct",
+    "local-writer": "llama3.1:8b-instruct-q5_K_M",
+    "local-fast": "qwen2.5:7b-instruct"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T12:11:52.827782+00:00",
+  "finished_at": "2026-12-23T12:14:23.003248+00:00",
+  "cases": [
+    {
+      "id": "csv_ingest",
+      "passed": true,
+      "score": 0.85,
+      "llm_calls": null,
+      "correction_attempts": 2,
+      "wall_s": 59.59,
+      "errors": [],
+      "components": [
+        "source_inspect",
+        "medallion_design",
+        "ingest_to_lakehouse",
+        "airflow_dag_render",
+        "dag_check"
+      ]
+    },
+    {
+      "id": "api_ingest",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 47.87,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    },
+    {
+      "id": "design_only",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 39.99,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 0,
+  "repeat": 1
+}

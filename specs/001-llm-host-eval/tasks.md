@@ -80,3 +80,8 @@
 ## Implementation strategy
 
 MVP = US1 on statistics domain only (T001–T014, T017–T018): a valid paired comparison on the calibration domain already supports a preliminary decision. Then expand to lakehouse/coworker and the dossier (US2), then the decision record (US3).
+
+## Added during implementation (converge)
+
+- [ ] T032 [US2] Implement + run end-to-end notes pipeline probe `examples/evals/llmhost/e2e.py` on arms A and B: full `agent-fabric run` exercises planner + writer aliases, the only place the one-shared-model effect (Q2) is measurable; write `probe-e2e-notes-{A,B}.json`
+- [ ] T033 [US2] Update `evidence/questions.md` Q2 with the e2e outcome (writer quality on shared weights vs routed models)

@@ -30,6 +30,7 @@ from examples.evals.llmhost.overlay import overlay_config  # noqa: E402
 EVIDENCE = ROOT / "specs" / "001-llm-host-eval" / "evidence"
 MODELS = ROOT / "specs" / "001-llm-host-eval" / "models"
 GGUF_14B = MODELS / "Qwen2.5-14B-Instruct-Q4_K_M.gguf"
+GGUF_7B = MODELS / "Qwen2.5-7B-Instruct-Q4_K_M.gguf"  # arm B/C model: byte-identical weights both sides (see evidence/hardware.md deviation note)
 
 DOMAINS = {
     "statistics": ("stat_fabric.domain", "examples/research_team", "statistician", "planner_cases.yaml"),
@@ -38,16 +39,16 @@ DOMAINS = {
 }
 
 PROXY_MODELS_A = {"local-planner": "qwen2.5:14b-instruct", "local-writer": "llama3.1:8b-instruct-q5_K_M", "local-fast": "qwen2.5:7b-instruct"}
-HOST_SHARED = {"local-planner": "Qwen2.5-14B-Instruct-Q4_K_M.gguf (shared)", "local-writer": "same", "local-fast": "same"}
-PROXY_MODELS_C = {"local-planner": "qwen2.5:14b-instruct", "local-writer": "qwen2.5:14b-instruct", "local-fast": "qwen2.5:14b-instruct"}
+HOST_SHARED = {"local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)", "local-writer": "same", "local-fast": "same"}
+PROXY_MODELS_C = {"local-planner": "qwen2.5:7b-instruct", "local-writer": "qwen2.5:7b-instruct", "local-fast": "qwen2.5:7b-instruct"}
 
 
 def arm_c_config(dest: Path) -> Path:
     """Litellm config variant: every alias pinned to qwen2.5:14b-instruct (controlled arm)."""
     text = (ROOT / "config" / "litellm_config.yaml").read_text()
-    text = text.replace("ollama_chat/llama3.1:8b-instruct-q5_K_M", "ollama_chat/qwen2.5:14b-instruct")
-    text = text.replace("ollama_chat/qwen2.5:7b-instruct", "ollama_chat/qwen2.5:14b-instruct")
-    # drop fallbacks so both controlled sides lack fallback routing equally
+    text = text.replace("ollama_chat/llama3.1:8b-instruct-q5_K_M", "ollama_chat/qwen2.5:7b-instruct")
+    text = text.replace("ollama_chat/qwen2.5:14b-instruct", "ollama_chat/qwen2.5:7b-instruct")
+        # drop fallbacks so both controlled sides lack fallback routing equally
     text = text.replace("    - local-planner: [local-planner-fallback]\n", "")
     text = text.replace("    - local-writer: [local-fast]\n", "")
     out = dest / "litellm_arm_c.yaml"
@@ -62,9 +63,9 @@ def launch_arm(arm: str, work: Path):
         return h, h.url, h.token, PROXY_MODELS_A, {"kind": "litellm-proxy", "url": h.url, "version": "as-deployed"}
     if arm == "C":
         h = launch_proxy(arm_c_config(work), port=4001)
-        return h, h.url, h.token, PROXY_MODELS_C, {"kind": "litellm-proxy", "url": h.url, "version": "arm-c-pinned-14b"}
+        return h, h.url, h.token, PROXY_MODELS_C, {"kind": "litellm-proxy", "url": h.url, "version": "arm-c-pinned-7b"}
     if arm == "B":
-        h = launch_host(GGUF_14B, work / "host")
+        h = launch_host(GGUF_7B, work / "host")
         meta = {"kind": "llm-host", "url": h.url, "version": "engine-services/1", "device": "see hardware.md"}
         return h, h.url, h.token, HOST_SHARED, meta
     raise ValueError(arm)

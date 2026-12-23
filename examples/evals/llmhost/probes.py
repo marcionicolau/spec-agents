@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from examples.evals.llmhost.host import launch_host  # noqa: E402
 from examples.evals.llmhost.proxy import launch_proxy  # noqa: E402
-from examples.evals.llmhost.run import GGUF_14B, arm_c_config  # noqa: E402
+from examples.evals.llmhost.run import GGUF_7B, arm_c_config  # noqa: E402
 
 EVIDENCE = ROOT / "specs" / "001-llm-host-eval" / "evidence"
 TINY = Path("/home/nicolau/.local/share/dev.local.causerie/dev/models/SmolLM2-360M-Instruct-Q4_K_M.gguf")
@@ -47,7 +47,7 @@ def launch(arm: str, smoke: bool, work: Path):
     elif arm == "C":
         h = launch_proxy(arm_c_config(work), port=4001)
     else:
-        h = launch_host(TINY if smoke else GGUF_14B, work / "host")
+        h = launch_host(TINY if smoke else GGUF_7B, work / "host")
     return h, h.url, h.token
 
 

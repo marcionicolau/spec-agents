@@ -95,6 +95,35 @@ A maintainer wants the outcome of the evaluation recorded as a clear decision �
 - **SC-004**: The decision record is written, linked from issue #212, and states a single unambiguous decision with its conditions in under one page of reading.
 - **SC-005**: A maintainer following only the documented steps can reproduce the evaluation setup (host launch plus evaluation run) in under one hour on a machine with the models already downloaded.
 
+## Clarifications
+
+### Session 2026-12-23 (mid-implementation, invoked by user)
+
+- **Q: Endgame framing?** → **A: The core idea is to completely remove LiteLLM and use only llm-host.**
+  The evaluation is not an open-ended "proxy vs host" comparison: llm-host as the *only* serving layer is the
+  target endgame, and the evaluation sizes the gaps that must close to get there. This reshapes the decision
+  record: outcomes are "viable as-is" / "viable with the sized follow-up work" / "not viable because X", and
+  gaps are recorded as required work with effort estimates, not as optional considerations.
+- **Q: Does llm-host-only also mean dropping Ollama?** → **A: Yes, drop both.** llm-host (direct llama.cpp) is
+  the single model-serving layer; any residual ollama dependency is a gap.
+- **Q: Is per-alias model routing required in the endgame?** → **A: Per-alias is required.** A large planner
+  model with a small fast repair model is a requirement, not a nice-to-have. The host as built serves one
+  shared model for all aliases over HTTP — this is therefore a *required gap* the evaluation must size, and
+  quality measurements must isolate how much of the gap is routing vs transport.
+- **Q: May the endgame modify llm-host?** → **A: Fork/extract into spec-agents.** The needed subset of
+  `causerie-code/engine/llm-host` will be extracted and re-licensed into spec-agents (same copyright owner);
+  gaps are sized as changes to that extracted codebase. Evaluation consequences: hardware/backend findings
+  (e.g. Vulkan-only GPU support) are sized as extraction work, not treated as fixed constraints.
+
+### Requirements deltas from these clarifications
+
+- FR-004 extended: the dossier must frame every answer as endgame-relevant — for each gap, whether it blocks
+  llm-host-only operation and what closes it in the extracted codebase.
+- FR-008 extended: the decision record must include a gap-closing work breakdown (extraction scope, per-alias
+  routing design, backend/GPU story) sufficient to seed a follow-up implementation spec.
+- New implicit requirement: the evaluation must verify that nothing in the llm-host-only path depends on
+  ollama or litellm-specific behaviour (e.g. `drop_params`, ollama chat templating quirks) — recorded in the dossier.
+
 ## Assumptions
 
 - The candidate host is `engine/llm-host` from the sibling `causerie-code` repository, used as a base: it already implements an OpenAI-compatible HTTP subset (`local-llm/1` contract) with bearer auth, aliases, grammar-constrained JSON, and SSE streaming — designed explicitly so spec-agents packs run unmodified.
