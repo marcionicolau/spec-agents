@@ -9,27 +9,27 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create harness package skeleton `examples/evals/llmhost/` with `__init__.py` and module stubs per `specs/001-llm-host-eval/contracts/harness.md`
-- [ ] T002 [P] Start the GGUF download in the background: `Qwen2.5-14B-Instruct-Q4_K_M.gguf` (~9 GB) from bartowski/HuggingFace into `specs/001-llm-host-eval/models/` (URL in quickstart.md); verify sha256 after completion
-- [ ] T003 [P] Pull the missing ollama baseline model `qwen2.5:7b-instruct` (or document the substitution in `specs/001-llm-host-eval/evidence/notes.md` if pulling is undesirable)
-- [ ] T004 [P] Record the evaluation machine profile (GPU/VRAM, CPU, RAM, OS, node/ollama/litellm versions) in `specs/001-llm-host-eval/evidence/hardware.md`
+- [x] T001 Create harness package skeleton `examples/evals/llmhost/` with `__init__.py` and module stubs per `specs/001-llm-host-eval/contracts/harness.md`
+- [x] T002 [P] Start the GGUF download in the background: `Qwen2.5-14B-Instruct-Q4_K_M.gguf` (~9 GB) from bartowski/HuggingFace into `specs/001-llm-host-eval/models/` (URL in quickstart.md); verify sha256 after completion
+- [x] T003 [P] Pull the missing ollama baseline model `qwen2.5:7b-instruct` (or document the substitution in `specs/001-llm-host-eval/evidence/notes.md` if pulling is undesirable)
+- [x] T004 [P] Record the evaluation machine profile (GPU/VRAM, CPU, RAM, OS, node/ollama/litellm versions) in `specs/001-llm-host-eval/evidence/hardware.md`
 
 ## Phase 2: Foundational (blocking prerequisites)
 
-- [ ] T005 Implement `launch_host(model_gguf, work_dir)` + `HostHandle.stop()` in `examples/evals/llmhost/host.py` per contract: env vars `CZ_NATIVE_DIR`, fresh runtime/data dirs, `CAUSERIE_TEST_MODEL`, `CAUSERIE_LLM_HOST_SOCK`; wait for `model.json` + `/v1/models` 200; 60 s readiness timeout with stderr tail; process-group teardown SIGTERM→SIGKILL(10 s)
-- [ ] T006 Implement `launch_proxy(config, port)` + health check in `examples/evals/llmhost/proxy.py` (litellm with `config/litellm_config.yaml`, master key `sk-local-dev`; readiness = `/v1/models` 200)
-- [ ] T007 Implement config overlay helper in `examples/evals/llmhost/run.py`: copy the domain agents tree to a temp dir rewriting only `llm.base_url`/`llm.api_key` (aliases untouched), per contract
-- [ ] T008 Smoke-verify the full stack with SmolLM2-360M (already at `~/.local/share/dev.local.causerie/dev/models/`): launch host, one chat completion non-streaming + one streaming, verify SSE ends with `[DONE]`; record outcome in `specs/001-llm-host-eval/evidence/smoke.md`
-- [ ] T009 Verify GPU offload level for the 14B Q4_K_M on the RTX 3060 (host log lines + `engine.info`/`model.load` result `gpuLayers`); record in `specs/001-llm-host-eval/evidence/hardware.md`
+- [x] T005 Implement `launch_host(model_gguf, work_dir)` + `HostHandle.stop()` in `examples/evals/llmhost/host.py` per contract: env vars `CZ_NATIVE_DIR`, fresh runtime/data dirs, `CAUSERIE_TEST_MODEL`, `CAUSERIE_LLM_HOST_SOCK`; wait for `model.json` + `/v1/models` 200; 60 s readiness timeout with stderr tail; process-group teardown SIGTERM→SIGKILL(10 s)
+- [x] T006 Implement `launch_proxy(config, port)` + health check in `examples/evals/llmhost/proxy.py` (litellm with `config/litellm_config.yaml`, master key `sk-local-dev`; readiness = `/v1/models` 200)
+- [x] T007 Implement config overlay helper in `examples/evals/llmhost/run.py`: copy the domain agents tree to a temp dir rewriting only `llm.base_url`/`llm.api_key` (aliases untouched), per contract
+- [x] T008 Smoke-verify the full stack with SmolLM2-360M (already at `~/.local/share/dev.local.causerie/dev/models/`): launch host, one chat completion non-streaming + one streaming, verify SSE ends with `[DONE]`; record outcome in `specs/001-llm-host-eval/evidence/smoke.md`
+- [x] T009 Verify GPU offload level for the 14B Q4_K_M on the RTX 3060 (host log lines + `engine.info`/`model.load` result `gpuLayers`); record in `specs/001-llm-host-eval/evidence/hardware.md`
 
 ## Phase 3: User Story 1 — Head-to-head backend evaluation (P1)
 
 **Goal**: paired eval-suite results per arm so quality regressions are visible against the noise floor.
 **Independent test**: `evidence/run-*.json` exists for every arm×domain, every case id present in both arms, `compare.py` exits 0 and emits `comparison.md`.
 
-- [ ] T010 [US1] Implement the arm runner in `examples/evals/llmhost/run.py`: `--arm A|B|C --domain ... [--repeat N]`; in-process equivalent of `run_evals.py --mode live` using the overlay config; capture per-case passed/score/llm_calls/correction_attempts/wall_s/errors; write `evidence/run-<arm>-<domain>-<n>.json` conforming to `data-model.md` (arm ∈ {A,B,C}; correction_attempts ≥ 0; failing cases still recorded)
-- [ ] T011 [US1] Implement arm definitions in `examples/evals/llmhost/run.py`: A = proxy as-deployed; B = llm-host shared Qwen2.5-14B; C = proxy with all aliases pinned to `qwen2.5:14b-instruct` (generated litellm config variant); backend restarted per domain, crashes mark remaining cases `crashed` and are recorded
-- [ ] T012 [US1] Run arm A twice on domain statistics (`--repeat 2`) — baseline + variance floor for SC-003; evidence files `run-A-statistics-1.json`, `run-A-statistics-2.json`
+- [x] T010 [US1] Implement the arm runner in `examples/evals/llmhost/run.py`: `--arm A|B|C --domain ... [--repeat N]`; in-process equivalent of `run_evals.py --mode live` using the overlay config; capture per-case passed/score/llm_calls/correction_attempts/wall_s/errors; write `evidence/run-<arm>-<domain>-<n>.json` conforming to `data-model.md` (arm ∈ {A,B,C}; correction_attempts ≥ 0; failing cases still recorded)
+- [x] T011 [US1] Implement arm definitions in `examples/evals/llmhost/run.py`: A = proxy as-deployed; B = llm-host shared Qwen2.5-14B; C = proxy with all aliases pinned to `qwen2.5:14b-instruct` (generated litellm config variant); backend restarted per domain, crashes mark remaining cases `crashed` and are recorded
+- [x] T012 [US1] Run arm A twice on domain statistics (`--repeat 2`) — baseline + variance floor for SC-003; evidence files `run-A-statistics-1.json`, `run-A-statistics-2.json`
 - [ ] T013 [US1] Run arm B once on domain statistics — `run-B-statistics-1.json`
 - [ ] T014 [US1] Run arm C once on domain statistics — `run-C-statistics-1.json`
 - [ ] T015 [P] [US1] Run arms A and B on domain lakehouse — `run-{A,B}-lakehouse-1.json` (sequentially after statistics; GPU is serial)
