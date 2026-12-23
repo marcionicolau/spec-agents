@@ -3,54 +3,62 @@
   "domain": "statistics",
   "backend": {
     "kind": "llm-host",
-    "url": "http://127.0.0.1:42787/v1",
+    "url": "http://127.0.0.1:45523/v1",
     "version": "engine-services/1",
     "device": "see hardware.md"
   },
   "models": {
-    "local-planner": "Qwen2.5-14B-Instruct-Q4_K_M.gguf (shared)",
+    "local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)",
     "local-writer": "same",
     "local-fast": "same"
   },
   "hardware": "see hardware.md",
-  "started_at": "2026-12-23T11:45:54.264677+00:00",
-  "finished_at": "2026-12-23T11:58:03.791984+00:00",
+  "started_at": "2026-12-23T12:30:51.171148+00:00",
+  "finished_at": "2026-12-23T12:34:54.434900+00:00",
   "cases": [
     {
       "id": "treatment_effect",
-      "passed": false,
-      "score": 0.0,
+      "passed": true,
+      "score": 0.9,
       "llm_calls": null,
-      "correction_attempts": null,
-      "wall_s": 180.13,
-      "errors": [
-        "dependency: LiteLLM proxy is unreachable"
-      ],
-      "components": []
+      "correction_attempts": 2,
+      "wall_s": 80.47,
+      "errors": [],
+      "components": [
+        "summary",
+        "anova",
+        "linear_model"
+      ]
     },
     {
       "id": "yield_drivers",
-      "passed": false,
-      "score": 0.0,
+      "passed": true,
+      "score": 0.9,
       "llm_calls": null,
-      "correction_attempts": null,
-      "wall_s": 180.15,
-      "errors": [
-        "dependency: LiteLLM proxy is unreachable"
-      ],
-      "components": []
+      "correction_attempts": 2,
+      "wall_s": 29.21,
+      "errors": [],
+      "components": [
+        "summary",
+        "linear_model"
+      ]
     },
     {
       "id": "plot_types",
-      "passed": false,
-      "score": 0.0,
+      "passed": true,
+      "score": 0.9,
       "llm_calls": null,
-      "correction_attempts": null,
-      "wall_s": 180.14,
-      "errors": [
-        "dependency: LiteLLM proxy is unreachable"
-      ],
-      "components": []
+      "correction_attempts": 3,
+      "wall_s": 90.2,
+      "errors": [],
+      "components": [
+        "summary",
+        "pca",
+        "exploratory_analysis",
+        "clustering",
+        "experiment_analysis",
+        "anova"
+      ]
     },
     {
       "id": "seasonal_trend",
@@ -58,14 +66,14 @@
       "score": 0.0,
       "llm_calls": null,
       "correction_attempts": null,
-      "wall_s": 180.16,
+      "wall_s": 40.75,
       "errors": [
-        "dependency: LiteLLM proxy is unreachable"
+        "llm_output: No valid output after 3 attempt(s)"
       ],
       "components": []
     }
   ],
   "suite_passed": false,
-  "crashes": 4,
+  "crashes": 0,
   "repeat": 1
 }

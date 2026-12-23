@@ -57,7 +57,11 @@ no `[DONE]`. And spec-agents' `LiteLLMProxyBackend.stream()` accepts a stream en
 answer. A mid-stream host failure therefore yields silently truncated text consumed as final. Measured behaviour in
 probe-stream-truncation-*.json (backend killed mid-stream). Note this is a *spec-agents client* robustness gap as
 much as a host gap — the proxy arm's behaviour in the same probe is the control.
-**Status**: verified-by-test (probe-stream-truncation files)
+**Status**: verified-by-test + inspection nuance — probe-stream-truncation-A: killing the *proxy* mid-stream DOES surface
+a client error (`IncompleteRead`), because process death resets the TCP connection; the same is expected for host death.
+The dangerous path is NOT process death but an *engine-level* generation error with the process alive: the host then does a
+clean `res.end()` (inspection, http.ts) which spec-agents' `stream()` accepts as a complete answer — verified by code reading
+(`for raw in resp` simply ends; no error). So: crashes are loud, generation errors are silent. Gap G3 covers both sides.
 
 ## Q7 — Timeouts and concurrency: behaviour with `timeout_s` (180 s) and `budget.max_parallel > 1`
 
