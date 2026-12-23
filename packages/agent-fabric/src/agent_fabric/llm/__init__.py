@@ -2,7 +2,7 @@
 
 from .backends import (
     AsyncLLMBackend,
-    LiteLLMProxyBackend,
+    HostBackend,
     LLMBackend,
     LLMSettings,
     ScriptedBackend,
@@ -17,13 +17,13 @@ from .self_correction import CorrectionExhausted, extract_json, extract_text, st
 __all__ = [
     "AsyncLLMBackend",
     "CorrectionExhausted",
+    "HostBackend",
     "Interpretation",
     "LLMBackend",
     "LLMInterpreter",
     "LLMParamRepairer",
     "LLMPlanner",
     "LLMSettings",
-    "LiteLLMProxyBackend",
     "PlanningOutcome",
     "PydanticAIPlanner",
     "RuleInterpreter",

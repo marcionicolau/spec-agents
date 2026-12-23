@@ -12,3 +12,6 @@ coverage.xml
 website/node_modules/
 website/.docusaurus/
 website/build/
+host/node_modules/
+models/
+core.*

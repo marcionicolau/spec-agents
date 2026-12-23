@@ -1,0 +1,20 @@
++ .venv/bin/python examples/evals/llmhost/run.py --arm C --domain statistics
+wrote specs/001-llm-host-eval/evidence/run-C-statistics-1.json  cases=4 passed=1/4 crashes=0
++ .venv/bin/python examples/evals/llmhost/run.py --arm A --domain coworker
+wrote specs/001-llm-host-eval/evidence/run-A-coworker-1.json  cases=2 passed=0/2 crashes=1
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py json-mode --arm A
+json-mode/A: pass — wrote probe-json-mode-A.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py concurrency --arm A
+concurrency/A: pass — wrote probe-concurrency-A.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py output-limit --arm A
+output-limit/A: pass — wrote probe-output-limit-A.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py timeout --arm A
+timeout/A: pass — wrote probe-timeout-A.json
++ .venv/bin/python examples/evals/llmhost/e2e.py --arm A
+e2e/A: pass wall=43.7s — wrote probe-e2e-notes-A.json
++ echo GPU-CHAIN-DONE
+GPU-CHAIN-DONE

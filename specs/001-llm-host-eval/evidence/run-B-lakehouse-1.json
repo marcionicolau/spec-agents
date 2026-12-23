@@ -1,0 +1,63 @@
+{
+  "arm": "B",
+  "domain": "lakehouse",
+  "backend": {
+    "kind": "llm-host",
+    "url": "http://127.0.0.1:41403/v1",
+    "version": "engine-services/1",
+    "device": "see hardware.md"
+  },
+  "models": {
+    "local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)",
+    "local-writer": "same",
+    "local-fast": "same"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T13:07:36.479904+00:00",
+  "finished_at": "2026-12-23T13:18:33.501818+00:00",
+  "cases": [
+    {
+      "id": "csv_ingest",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 366.04,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    },
+    {
+      "id": "api_ingest",
+      "passed": true,
+      "score": 0.85,
+      "llm_calls": null,
+      "correction_attempts": 2,
+      "wall_s": 104.56,
+      "errors": [],
+      "components": [
+        "source_inspect",
+        "medallion_design",
+        "ingest_to_lakehouse",
+        "airflow_dag_render",
+        "dag_check"
+      ]
+    },
+    {
+      "id": "design_only",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 183.0,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 0,
+  "repeat": 1
+}

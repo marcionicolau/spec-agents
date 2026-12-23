@@ -43,5 +43,5 @@ fabric = AgentFabric(build_registry(discover=True), AgentsConfig.load("config"))
 report = fabric.run("question", {"data": df}, session_id="s1")
 ```
 
-Optional frameworks are imported lazily; models are referenced by LiteLLM alias only. See the repository
+Optional frameworks are imported lazily; models are referenced by model alias only. See the repository
 [docs](../../docs/README.md) for the architecture, the error model and how to add components, pipelines and agents.

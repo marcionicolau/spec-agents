@@ -1,0 +1,53 @@
+{
+  "arm": "B",
+  "domain": "coworker",
+  "backend": {
+    "kind": "llm-host",
+    "url": "http://127.0.0.1:35197/v1",
+    "version": "engine-services/1",
+    "device": "see hardware.md"
+  },
+  "models": {
+    "local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)",
+    "local-writer": "same",
+    "local-fast": "same"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T12:24:29.814081+00:00",
+  "finished_at": "2026-12-23T12:27:12.928433+00:00",
+  "cases": [
+    {
+      "id": "review_executor",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 100.0,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    },
+    {
+      "id": "small_patch",
+      "passed": true,
+      "score": 0.9,
+      "llm_calls": null,
+      "correction_attempts": 2,
+      "wall_s": 61.16,
+      "errors": [],
+      "components": [
+        "repo_index",
+        "context_select",
+        "context_pack",
+        "improve_code",
+        "draft_edits",
+        "patch_propose",
+        "propose_patch"
+      ]
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 0,
+  "repeat": 1
+}

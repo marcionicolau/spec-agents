@@ -1,7 +1,7 @@
 """Planner regression evals: catch behaviour changes caused by edits to SKILL.md / AGENT.md bodies.
 
 A body edit changes prompts, not code - unit tests won't notice. Run these cases against the
-real proxy before merging guidance changes (and after swapping a model in litellm_config.yaml)::
+real host before merging guidance changes (and after swapping a model in the fabric.md models: section)::
 
     cases = load_cases("evals/planner_cases.yaml")
     report = evaluate_planner(planner, cases, {"trial": PipelineInputs.from_values({"data": df}, types)})

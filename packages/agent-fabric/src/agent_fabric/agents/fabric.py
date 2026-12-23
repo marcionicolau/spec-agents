@@ -131,15 +131,31 @@ class AgentFabric:
     # ------------------------------------------------------------ LLM plumbing
     @property
     def llm_backend(self) -> LLMBackend:
-        """The LLM backend of this fabric: the injected one, else a `LiteLLMProxyBackend` created from the config on first use."""
-        if self._backend is None:
-            from ..llm.backends import LiteLLMProxyBackend
+        """The LLM backend of this fabric: the injected one, else a `HostBackend` created from the config on first use.
 
-            self._backend = LiteLLMProxyBackend(self.config.llm)
+        When the config carries a ``models:`` section (or GGUFs are discoverable), the backend is wired to a
+        `ModelRouter` that auto-launches vendored host instances and resolves endpoints per alias.
+        """
+        if self._backend is None:
+            from ..llm.backends import HostBackend
+
+            self._backend = HostBackend(self.config.llm, router=self._router())
         return self._backend
 
+    def _router(self):
+        """Lazily build the model router for this fabric's config.
+
+        Construction never launches anything — host processes start on first endpoint resolution,
+        and configuration problems surface there as typed `DependencyError`s.
+        """
+        if getattr(self, "_router_instance", None) is None:
+            from ..llm.router import ModelRouter
+
+            self._router_instance = ModelRouter(self.config.models, config_dir=self.config.config_dir)
+        return self._router_instance
+
     def model_for(self, spec: AgentSpec) -> str:
-        """LiteLLM alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
+        """Model alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
         s = self.config.llm
         return spec.model or {"planner": s.planner_model, "supervisor": s.planner_model}.get(
             spec.kind, s.interpreter_model
@@ -157,7 +173,7 @@ class AgentFabric:
         return self.config.llm.model_copy(update=upd)
 
     def pydantic_ai_model(self, spec: AgentSpec) -> Any:
-        """The PydanticAI model for an agent, pointing at the LiteLLM proxy (``options.model_object`` overrides it for tests and custom providers). Requires the ``pydantic-ai`` extra."""
+        """The PydanticAI model for an agent, pointing at the vendored llm-host (``options.model_object`` overrides it for tests and custom providers). Requires the ``pydantic-ai`` extra."""
         if "model_object" in spec.options:  # tests / custom providers
             return spec.options["model_object"]
         from pydantic_ai.models.openai import OpenAIChatModel

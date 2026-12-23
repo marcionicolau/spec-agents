@@ -23,7 +23,7 @@ LAZY_ONLY = {
     "langchain",
     "langchain_core",
     "langchain_community",
-    "litellm",
+    "some_optional_lib",
     "openai",
     "pandas",
     "scipy",
@@ -94,14 +94,14 @@ def test_scanner_detects_violations():
     src = (
         "import dspy\n"
         "try:\n    import crewai\nexcept ImportError:\n    crewai = None\n"
-        "try:\n    import litellm\nexcept ValueError:\n    pass\n"
+        "try:\n    import some_optional_lib\nexcept ValueError:\n    pass\n"
         "from stat_fabric.domain import register\n"
         "def f():\n    import pydantic_ai\n    from text_pack import register\n"
     )
     found = violations(src)
     assert any("'dspy' at module level" in v for v in found)
     assert not any("crewai" in v for v in found)  # guarded by `except ImportError`
-    assert any("'litellm' at module level" in v for v in found)  # the guard must catch ImportError
+    assert any("'some_optional_lib' at module level" in v for v in found)  # the guard must catch ImportError
     assert any("domain pack 'stat_fabric'" in v for v in found)
     assert any("domain pack 'text_pack'" in v for v in found)  # banned even inside a function
     assert not any("pydantic_ai" in v for v in found)  # lazy import in a function is fine

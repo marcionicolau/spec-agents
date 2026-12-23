@@ -32,6 +32,7 @@ testpaths = ["tests", "packages"]
 
 [tool.ruff]
 line-length = 120
+exclude = [".specify", "host"]  # vendored tooling (spec-kit) and vendored model host — not project code
 target-version = "py312"
 
 [tool.ruff.lint]

@@ -1,0 +1,6 @@
+case                         score  ok  attempts  components
+treatment_effect              0.00  ✘          0  dependency: insufficient memory for model instances
+yield_drivers                 0.00  ✘          0  dependency: insufficient memory for model instances
+plot_types                    0.00  ✘          0  dependency: insufficient memory for model instances
+seasonal_trend                0.00  ✘          0  dependency: insufficient memory for model instances
+mean 0.000

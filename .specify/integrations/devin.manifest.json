@@ -1,0 +1,16 @@
+{
+  "integration": "devin",
+  "version": "1.5.2.dev0",
+  "installed_at": "2026-12-23T11:27:35.086192+00:00",
+  "files": {
+    ".devin/skills/speckit-analyze/SKILL.md": "442e2b917a1636a0e9de0a9b413244abcd5f819a35477e1d0b5746950ef86fae",
+    ".devin/skills/speckit-clarify/SKILL.md": "bff07eb0fa13f163b3d601a2b6ea6aeed7d12cad0673145c96bb2124e04b030a",
+    ".devin/skills/speckit-constitution/SKILL.md": "55eb1e6f59d406d8d979843ccaf2a027b3b4ad879f04287f357b8df898e004cd",
+    ".devin/skills/speckit-implement/SKILL.md": "7be0ac6da1bd3bf2386c4fe5644eff3e17fb052081925d7b95673e0a1cfad64f",
+    ".devin/skills/speckit-converge/SKILL.md": "459263dff90ddf6a2686192706e0654d1ef9c9987f70632438a24bf1e2d85168",
+    ".devin/skills/speckit-plan/SKILL.md": "1b2ae80572cd186019fd90053c7293c92cd2e5120c1b0d7775a10be852bcee74",
+    ".devin/skills/speckit-checklist/SKILL.md": "ba5ee6367f59940e5416524c9cc42c692fc80db71c87d898129d5dda9b59b19f",
+    ".devin/skills/speckit-specify/SKILL.md": "7856eddad68580beb7aee7e3f451aade62c15f28675532ffa9878a2111c9d337",
+    ".devin/skills/speckit-tasks/SKILL.md": "9764331e177a8ff3674aa4bd81525d793fa1bfe3b524fbe41482c4c89f05b81d"
+  }
+}

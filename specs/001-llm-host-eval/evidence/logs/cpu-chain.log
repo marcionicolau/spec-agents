@@ -1,0 +1,18 @@
++ .venv/bin/python examples/evals/llmhost/run.py --arm B --domain lakehouse
+wrote specs/001-llm-host-eval/evidence/run-B-lakehouse-1.json  cases=3 passed=1/3 crashes=0
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py json-mode --arm B
+json-mode/B: pass — wrote probe-json-mode-B.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py concurrency --arm B
+concurrency/B: degraded — wrote probe-concurrency-B.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py output-limit --arm B
+output-limit/B: pass — wrote probe-output-limit-B.json
++ for p in json-mode concurrency output-limit timeout
++ .venv/bin/python examples/evals/llmhost/probes.py timeout --arm B
+timeout/B: pass — wrote probe-timeout-B.json
++ .venv/bin/python examples/evals/llmhost/e2e.py --arm B
+e2e/B: pass wall=42.76s — wrote probe-e2e-notes-B.json
++ echo CPU-CHAIN-DONE
+CPU-CHAIN-DONE

@@ -29,7 +29,7 @@ collect all problems before raising, which is what lets a model correct its own 
 ## Bounded by construction
 
 Depth, agent runs, delegations and LLM calls are budgeted per run (`budget` in `fabric.md`); once exhausted, supervisors stop delegating.
-Models are referenced by LiteLLM alias only, so swapping a model never touches a spec.
+Models are referenced by alias only (`local-planner`/`local-writer`/`local-fast`, bound to GGUFs in fabric.md `models:`), so swapping a model never touches a spec.
 
 ## Where to go next
 

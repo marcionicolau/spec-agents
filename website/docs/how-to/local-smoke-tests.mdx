@@ -17,29 +17,17 @@ pack — designed for a **CPU-only workstation** with a single small model.
 ## Prerequisites
 
 ```bash
-# 1. One model only (~4.7 GB) — everything maps to it
-ollama pull qwen2.5:7b-instruct
-ollama list    # verify it's there
+# 1. One GGUF only (~4.7 GB) — every alias shares it when no models: section exists
+mkdir -p models && cp ~/downloads/Qwen2.5-7B-Instruct-Q4_K_M.gguf models/   # or download from Hugging Face
 
 # 2. Workspace env
 just sync      # or: uv sync --all-packages --group dev
 ```
 
-### The gateway config
-
-`config/litellm_config.yaml` maps `local-planner` to `qwen2.5:14b-instruct` — too heavy for this purpose. The smoke suite
-ships its own config, `examples/smoke/litellm_qwen25.yaml`, which maps **every** alias (`local-planner`, `local-writer`,
-`local-fast` and the fallbacks) to the same 7B model and relaxes timeouts for CPU inference. Start the gateway with it —
-do not edit the default config:
-
-```bash
-export OLLAMA_API_BASE=http://localhost:11434
-export LITELLM_MASTER_KEY=sk-local-dev
-
-litellm --config examples/smoke/litellm_qwen25.yaml --port 4000
-```
-
-Sanity-check it in another terminal: `curl http://localhost:4000/health`.
+No gateway, no proxy: the vendored llm-host auto-launches on the first model call and all aliases resolve to the
+shared GGUF. For longer CPU timeouts, add a `models:` section to the smoke fabric.md with
+`defaults: { timeout_s: 1200, retries: 0 }` (see `config/models.example.yaml`). Inspect the fleet any time with
+`agent-fabric host status <config_dir>`.
 
 ## Run the three cases
 
@@ -96,7 +84,7 @@ capture before retrying:
 
 - the `smoke.py` console output,
 - `build/smoke/<case>.json` error blocks and the `.jsonl` tail,
-- the LiteLLM gateway log and `ollama logs`,
+- the host log in `/tmp/spec-agents-host-*/host.log`,
 
 then report on the tracking issue ([#128](https://github.com/marcionicolau/spec-agents/issues/128),
 [#129](https://github.com/marcionicolau/spec-agents/issues/129),

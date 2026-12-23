@@ -3,13 +3,12 @@ id: real-model
 title: Use a real model
 ---
 
-Models are referenced by **LiteLLM alias** only (`local-planner`, `local-writer`, `local-fast`); the concrete models live in
-`config/litellm_config.yaml`. Start the gateway and drop the scripted backend:
+Models are referenced by **alias** only (`local-planner`, `local-writer`, `local-fast`); concrete GGUF bindings live in the
+fabric.md `models:` section. Drop a GGUF into `./models/` and run — the vendored llm-host auto-launches, no proxy or external service:
 
 ```bash
-export OLLAMA_API_BASE=http://localhost:11434 LITELLM_MASTER_KEY=sk-local-dev
-litellm --config config/litellm_config.yaml --port 4000
 uv run agent-fabric run examples/notes "Digest this meeting" --input transcript=meeting.txt
+uv run agent-fabric host status examples/notes   # inspect the auto-launched fleet
 ```
 
 Add `--trace-out run.jsonl` to dump every trace event as JSON lines, or `--otel` to export OpenTelemetry spans. Use `--plain` for

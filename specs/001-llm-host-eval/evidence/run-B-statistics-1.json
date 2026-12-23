@@ -1,0 +1,79 @@
+{
+  "arm": "B",
+  "domain": "statistics",
+  "backend": {
+    "kind": "llm-host",
+    "url": "http://127.0.0.1:45523/v1",
+    "version": "engine-services/1",
+    "device": "see hardware.md"
+  },
+  "models": {
+    "local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)",
+    "local-writer": "same",
+    "local-fast": "same"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T12:30:51.171148+00:00",
+  "finished_at": "2026-12-23T12:34:54.434900+00:00",
+  "cases": [
+    {
+      "id": "treatment_effect",
+      "passed": true,
+      "score": 0.9,
+      "llm_calls": null,
+      "correction_attempts": 2,
+      "wall_s": 80.47,
+      "errors": [],
+      "components": [
+        "summary",
+        "anova",
+        "linear_model"
+      ]
+    },
+    {
+      "id": "yield_drivers",
+      "passed": true,
+      "score": 0.9,
+      "llm_calls": null,
+      "correction_attempts": 2,
+      "wall_s": 29.21,
+      "errors": [],
+      "components": [
+        "summary",
+        "linear_model"
+      ]
+    },
+    {
+      "id": "plot_types",
+      "passed": true,
+      "score": 0.9,
+      "llm_calls": null,
+      "correction_attempts": 3,
+      "wall_s": 90.2,
+      "errors": [],
+      "components": [
+        "summary",
+        "pca",
+        "exploratory_analysis",
+        "clustering",
+        "experiment_analysis",
+        "anova"
+      ]
+    },
+    {
+      "id": "seasonal_trend",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 40.75,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 0,
+  "repeat": 1
+}

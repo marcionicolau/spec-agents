@@ -1,0 +1,13 @@
+{
+  "probe": "output-limit",
+  "arm": "B",
+  "verdict": "pass",
+  "observed": {
+    "completion_tokens": 1557,
+    "finish_reason": "stop",
+    "text_chars": 8802,
+    "note": "finish_reason 'stop' with hit length cap would mean silent truncation risk"
+  },
+  "raw_excerpt": "nformation, the role of statisticians will be crucial in making sense of this data and providing valuable insights that can inform policy, drive innovation, and improve our understanding of the world.",
+  "ran_at": "2026-12-23T13:20:58.736931+00:00"
+}

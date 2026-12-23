@@ -1,0 +1,12 @@
+# Model aliases — copy the `models:` block into your fabric.md frontmatter.
+# The framework launches one vendored llm-host process per unique GGUF and routes
+# each alias to it. No proxy, no external service. GGUF paths resolve from the config root.
+#
+# models:
+#   defaults: { timeout_s: 300, retries: 2 }
+#   local-planner: { gguf: models/Qwen2.5-14B-Instruct-Q4_K_M.gguf, timeout_s: 900 }
+#   local-writer:  { gguf: models/Llama-3.1-8B-Instruct-Q5_K_M.gguf }
+#   local-fast:    { gguf: models/Qwen2.5-7B-Instruct-Q4_K_M.gguf }
+#
+# With no models: section at all, every alias shares the largest .gguf found in ./models/.
+# Get GGUFs from Hugging Face (e.g. bartowski/Qwen2.5-14B-Instruct-GGUF).

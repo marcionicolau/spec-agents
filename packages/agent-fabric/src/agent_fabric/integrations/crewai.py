@@ -57,10 +57,16 @@ def build_crew(
     s = fabric.config.llm
 
     def llm(spec: Any) -> Any:
+        alias = fabric.model_for(spec)
+        base_url, api_key = s.base_url, s.api_key
+        backend_router = getattr(fabric.llm_backend, "router", None)
+        if backend_router is not None:
+            ep = backend_router.endpoint(alias)
+            base_url, api_key = ep.base_url, ep.api_key
         return crewai.LLM(
-            model=f"openai/{fabric.model_for(spec)}",
-            base_url=s.base_url,
-            api_key=s.api_key,
+            model=f"openai/{alias}",
+            base_url=base_url,
+            api_key=api_key,
             temperature=spec.temperature if spec.temperature is not None else s.temperature,
         )
 

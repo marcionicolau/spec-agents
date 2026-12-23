@@ -1,0 +1,13 @@
+{
+  "probe": "stream-truncation",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "saw_DONE_marker": false,
+    "backend_killed_mid_stream": true,
+    "client_error": "IncompleteRead: IncompleteRead(128 bytes read)",
+    "interpretation": "client saw error: IncompleteRead: IncompleteRead(128 bytes read)"
+  },
+  "raw_excerpt": "",
+  "ran_at": "2026-12-23T12:23:11.099516+00:00"
+}

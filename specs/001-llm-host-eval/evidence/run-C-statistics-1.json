@@ -1,0 +1,72 @@
+{
+  "arm": "C",
+  "domain": "statistics",
+  "backend": {
+    "kind": "litellm-proxy",
+    "url": "http://localhost:4001/v1",
+    "version": "arm-c-pinned-7b"
+  },
+  "models": {
+    "local-planner": "qwen2.5:7b-instruct",
+    "local-writer": "qwen2.5:7b-instruct",
+    "local-fast": "qwen2.5:7b-instruct"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T13:07:38.383710+00:00",
+  "finished_at": "2026-12-23T13:09:11.361806+00:00",
+  "cases": [
+    {
+      "id": "treatment_effect",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 32.4,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    },
+    {
+      "id": "yield_drivers",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 19.59,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    },
+    {
+      "id": "plot_types",
+      "passed": true,
+      "score": 1.0,
+      "llm_calls": null,
+      "correction_attempts": 1,
+      "wall_s": 9.15,
+      "errors": [],
+      "components": [
+        "summary",
+        "pca",
+        "clustering"
+      ]
+    },
+    {
+      "id": "seasonal_trend",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 26.58,
+      "errors": [
+        "llm_output: No valid output after 3 attempt(s)"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 0,
+  "repeat": 1
+}

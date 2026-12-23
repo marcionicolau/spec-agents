@@ -39,7 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     Subcommands: ``run``, ``lint``, ``catalog``, ``agents`` and ``export-skills``. Returned separately from `main` so it can be tested and
     used to generate the CLI reference.
     """
-    ap = argparse.ArgumentParser(prog="agent-fabric", description="Spec-driven pipelines and agents over LiteLLM.")
+    ap = argparse.ArgumentParser(
+        prog="agent-fabric", description="Spec-driven pipelines and agents over the vendored llm-host."
+    )
     sub = ap.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run an agent tree on an instruction (live view on a terminal)")
@@ -82,6 +84,10 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--out", required=True, help="output directory (one <kebab-name>/SKILL.md per skill)")
     _common(export)
 
+    host = sub.add_parser("host", help="inspect or launch the vendored model-host fleet (auto-launched by run)")
+    host.add_argument("host_action", nargs="?", default="status", choices=["status", "launch"])
+    host.add_argument("config", help="config directory (fabric.md + agents/)")
+
     return ap
 
 
@@ -104,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         "catalog": commands.cmd_catalog,
         "agents": commands.cmd_agents,
         "export-skills": commands.cmd_export_skills,
+        "host": commands.cmd_host,
     }[a.command]
     try:
         return fn(a, console)

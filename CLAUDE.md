@@ -34,8 +34,9 @@ add a component, pipeline or agent, or before you change guidance text**.
    `msg`, `hint`, `recoverable`). Validators collect _all_ errors before raising. No bare exceptions,
    no error strings.
 5. **No LLM-authored code or formulas are executed.** (Stats: formulas are built from validated column names.)
-6. **Models are referenced by LiteLLM alias only** (`local-planner`, `local-writer`, `local-fast`);
-   concrete Ollama models live only in `config/litellm_config.yaml`.
+6. **Models are referenced by alias only** (`local-planner`, `local-writer`, `local-fast`);
+   concrete GGUF bindings live only in the fabric.md `models:` section — the vendored llm-host
+   (`host/`) serves them, launched per-alias by the Python shim (`agent_fabric.llm.router`). No LiteLLM, no Ollama.
 7. **Optional frameworks stay optional** — PydanticAI, DSPy, CrewAI, LangChain are imported lazily in
    adapters/builders. The core imports none of them at module level.
 8. **Tests run offline**: `ScriptedBackend`, PydanticAI `FunctionModel`, DSPy `DummyLM`. No proxy in tests (`tests/` = cross-package suite for the core against the statistics + text packs; `packages/<pkg>/tests/` = pack and CLI tests).
@@ -55,7 +56,7 @@ packages/<pkg>/tests/    pack tests;  packages/<pkg>/config/  pack demo agent tr
 tests/                   cross-package suite (core + statistics + text packs)
 examples/                research_team, notes (code-free domain), docs (scripts embedded in the guide site, run by tests), evals, run_demo.py, run_evals.py
 website/                 Docusaurus user guide (Node 22+, pnpm); docs/ is the MkDocs contributor guide + API reference
-config/litellm_config.yaml   gateway;   tools/check_wheels.py;   justfile (task runner);   docs/
+config/models.example.yaml   alias→GGUF example;   host/   vendored llm-host;   tools/check_wheels.py;   justfile;   docs/
 ```
 
 ---
@@ -79,7 +80,7 @@ python -m lake_fabric.generate params.json --sample records.json --out dags   # 
 python -m agent_fabric.scaffold skill my_step --dir packages/statistics/src/stat_fabric/skills --domain statistics
 python -m agent_fabric.scaffold prompt my_step --dir examples/notes/skills --domain notes   # code-free skill
 python -m agent_fabric.scaffold pack my-pack   # new domain pack under packages/ + repo wiring (release-please, labels, isort)
-python examples/run_evals.py --mode live    # before merging guidance/model changes (PRs get `stage:needs-eval`)
+python examples/run_evals.py --mode live    # vendored host; before merging guidance/model changes (PRs get `stage:needs-eval`)
 just evals-check                            # deterministic eval baselines (CI); `just evals-update` refreshes examples/evals/baselines.json
 just docs-all                              # build the whole site: Docusaurus guide (website/, Node 22+, pnpm) at /, MkDocs reference (docs/) at /reference/; `docs-api`/`docs-doc` build one; `just docs-serve` previews
 just release-sync                           # rebuild conflicting release-please PR branches on main (CI does it after each push to main)
@@ -90,12 +91,9 @@ uv run agent-fabric agents examples/notes                           # renders + 
 uv run agent-fabric lint --agents examples/notes                    # same engine as -m agent_fabric.lint, rich output
 uv run agent-fabric run examples/notes "Digest this" --input transcript=meeting.txt --plain   # run; drop --plain for live view
 
-export OLLAMA_API_BASE=http://localhost:11434 LITELLM_MASTER_KEY=sk-local-dev
-litellm --config config/litellm_config.yaml --port 4000
-
 python examples/run_demo.py --mode scripted   # simulated model mistakes, self-correction at each level
 python examples/run_demo.py --mode offline    # proxy down: fallbacks
-python examples/run_demo.py --mode live       # real proxy + Ollama
+python examples/run_demo.py --mode live       # vendored llm-host, auto-launched
 python examples/run_demo.py --mode crew       # CrewAI hierarchical mapping
 ```
 

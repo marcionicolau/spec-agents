@@ -1,0 +1,15 @@
+{
+  "probe": "e2e-notes",
+  "arm": "B",
+  "wall_s": 42.76,
+  "verdict": "pass",
+  "observed": {
+    "returncode": 0,
+    "report_chars": 1742,
+    "llm_calls": 3,
+    "aliases_used": [],
+    "stderr_tail": ""
+  },
+  "raw_excerpt": "# Digest this transcript: summarise and extract action items\n\nusage: {'agent_runs': 1, 'delegations': 0, 'llm_calls': 3}\n\n```\n- note_taker [planner] ok: Discussed nitrogen trial progress, agreeing to use unreliable data flagging for block C. Drone image\n```\n\n## note_taker \u00b7 planner \u00b7 ok\n\n**Discussed nitrogen trial progress, agreeing to use unreliable data flagging for block C. Drone imagery ready for summary, with Carla drafting after soil nutrient table cleaning by Bruno. Action items include Carla drafting the summary over  | {\"actions\": [{\"owner\": \"Bruno\", \"task\": \"clean soil nutrient table\", \"due\": null}, {\"owner\": \"Carla\", \"task\": \"draft drone imagery summary\", \"due\": \"over the weekend\"}, {\"owner\": \"Ana\", \"task\": \"review drone imagery summary\", \"due\": \"Monday**\n\n_planner: llm_\n\n- **s1** \u2014 Discussed nitrogen trial progress, agreeing to use unreliable data flagging for block C. Drone imagery ready for summary, with Carla drafting after soil nutrient table cleaning by Bruno. Action items include Carla drafting the summary over \n  - See the result for details.\n- **s2** \u2014 {\"actions\": [{\"owner\": \"Bruno\", \"task\": \"clean soil nutrient table\", \"due\": null}, {\"owner\": \"Carla\", \"task\": \"draft drone imagery summary\", \"due\": \"over the weekend\"}, {\"owner\": \"Ana\", \"task\": \"review drone imagery summary\", \"due\": \"Monday\n  - See the result for details.\n  - \u26a0 extra keys ignored: ['decisions']\n\n## Trace\n\n| t (s) | agent | event | detail |\n|---|---|---|---|\n| 0.000 | note_taker | start | Dig",
+  "ran_at": "2026-12-23T13:21:22.877424+00:00"
+}

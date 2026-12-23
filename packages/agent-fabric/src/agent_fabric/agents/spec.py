@@ -48,7 +48,7 @@ class AgentSpec(BaseModel):
     instructions: str = Field("", description="AGENT.md body: the agent's working instructions (system prompt)")
     source: str | None = Field(None, description="file the spec was loaded from")
     description: str = Field("", description="what a parent router sees when choosing this agent (default: goal)")
-    model: str | None = Field(None, description="LiteLLM proxy alias; None = settings default for the kind")
+    model: str | None = Field(None, description="model alias; None = settings default for the kind")
     temperature: float | None = Field(None, ge=0, le=2)
     max_retries: int | None = Field(None, ge=1, le=6)
     fallback: str | None = Field(None, description="backend used when this one fails to build or run")
@@ -78,10 +78,71 @@ class AgentSpec(BaseModel):
         return self.description or self.goal or first_paragraph(self.instructions, 200)
 
 
+class ModelDefaults(BaseModel):
+    """Default resilience policy for model aliases; per-alias keys override these."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    timeout_s: float = 300.0
+    retries: int = Field(2, ge=0, le=10)
+
+
+class ModelEntry(BaseModel):
+    """One model alias binding: which GGUF serves it and its resilience overrides.
+
+    ``gguf`` is a path relative to the config root (resolved at load); ``fallbacks`` names other aliases tried,
+    in order, after ``retries`` transient failures. ``ctx`` is the host context size in tokens.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    gguf: str | None = None
+    ctx: int = Field(16384, ge=512)
+    timeout_s: float | None = None
+    retries: int | None = Field(None, ge=0, le=10)
+    fallbacks: list[str] = Field(default_factory=list)
+
+
+class ModelsConfig(BaseModel):
+    """Alias-to-model mapping from the fabric.md ``models:`` section (spec 002).
+
+    Frontmatter shape is flat — ``models: {defaults: {...}, local-planner: {...}}`` — the before-validator
+    splits ``defaults`` from the alias keys. An explicit ``aliases:`` mapping also works and wins conflicts.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    defaults: ModelDefaults = Field(default_factory=ModelDefaults)
+    aliases: dict[str, ModelEntry] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _split_defaults(cls, data: object) -> object:
+        if isinstance(data, dict):
+            data = dict(data)
+            defaults = data.pop("defaults", {}) or {}
+            explicit = data.pop("aliases", {}) or {}
+            aliases = {**{k: v for k, v in data.items()}, **explicit}
+            return {"defaults": defaults, "aliases": aliases}
+        return data
+
+    @model_validator(mode="after")
+    def _fallbacks_exist(self) -> ModelsConfig:
+        for alias, entry in self.aliases.items():
+            missing = [f for f in entry.fallbacks if f not in self.aliases]
+            if missing:
+                raise ValueError(f"alias '{alias}' fallback(s) not declared as aliases: {missing}")
+        return self
+
+
 class AgentsConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     llm: LLMSettings = Field(default_factory=LLMSettings)
+    models: ModelsConfig = Field(default_factory=ModelsConfig)
+    config_dir: str | None = Field(
+        None, exclude=True, description="directory the config was loaded from (resolves relative GGUFs); not user-set"
+    )
     budget: BudgetSettings = Field(default_factory=BudgetSettings)
     root: str | None = None
     skill_dirs: list[str] = Field(
@@ -157,6 +218,14 @@ class AgentsConfig(BaseModel):
                     )
                 resolved.append(str(p))
             header["skill_dirs"] = resolved
+        raw_models = header.get("models")
+        if isinstance(raw_models, dict):
+            for key, entry in raw_models.items():
+                if key == "defaults" or not isinstance(entry, dict):
+                    continue
+                gguf = entry.get("gguf")
+                if isinstance(gguf, str) and gguf and not Path(gguf).is_absolute():
+                    entry["gguf"] = str((root / gguf).resolve())
         agents: dict[str, Any] = {}
         files = sorted((root / "agents").glob("*/AGENT.md"))
         if not files:
@@ -201,7 +270,7 @@ class AgentsConfig(BaseModel):
         if details:
             raise AgentConfigError(f"{len(details)} problem(s) in agent files under {root}", details)
         try:
-            return cls.model_validate({**header, "agents": agents})
+            return cls.model_validate({**header, "agents": agents, "config_dir": str(root.resolve())})
         except ValidationError as exc:
             raise AgentConfigError(
                 f"Invalid fabric.md under {root}", details_from_pydantic(exc, ("fabric.md",))

@@ -63,6 +63,17 @@ def _load_input(spec: str) -> tuple[str, Any]:
     return name, p.read_text(encoding="utf-8")
 
 
+def _close_router(fabric: Any) -> None:
+    """Terminate shim-owned host instances at the end of a CLI run (no orphaned models in RAM)."""
+    try:
+        backend = fabric._backend
+        router = getattr(backend, "router", None) if backend is not None else None
+        if router is not None:
+            router.close()
+    except AttributeError:
+        pass
+
+
 # ============================================================================ commands
 def cmd_run(a: Any, console: Console, backend: Any = None) -> int:
     from rich.live import Live
@@ -109,6 +120,7 @@ def cmd_run(a: Any, console: Console, backend: Any = None) -> int:
     finally:
         for s in sinks:
             s.close()
+        _close_router(fabric)
     if a.out:
         Path(a.out).write_text(render_markdown(report), encoding="utf-8")
         console.print(f"[dim]report written to {a.out}[/]")
@@ -169,6 +181,48 @@ def cmd_agents(a: Any, console: Console) -> int:
         return 1
     console.print("[green]agent tree is valid[/]")
     return 0
+
+
+def cmd_host(a: Any, console: Console) -> int:
+    """Inspect or launch the vendored model-host fleet for a config dir."""
+    from ..llm.router import ModelRouter, probe_health
+
+    config = AgentsConfig.load(a.config)
+    router = ModelRouter(config.models, config_dir=config.config_dir or Path(a.config).resolve())
+    action = getattr(a, "host_action", "status")
+    if action == "launch":
+        console.print("[dim]launching host fleet in the foreground — Ctrl-C stops it[/]")
+        try:
+            aliases = list(config.models.aliases) or ["local-planner"]
+            for alias in aliases:
+                ep = router.endpoint(alias)
+                console.print(f"[green]ready[/] {alias}: {ep.base_url}")
+            console.print("serving — Ctrl-C to stop")
+            import time
+
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            console.print("[yellow]stopping[/]")
+            return 0
+        finally:
+            router.close()
+    aliases = list(config.models.aliases)
+    if not aliases:
+        console.print("[dim]no models: aliases in fabric.md — all aliases share the largest GGUF in ./models/[/]")
+        aliases = ["local-planner"]
+    rows = []
+    for alias in aliases:
+        try:
+            ep = router.endpoint(alias)
+            health = probe_health(ep.base_url, ep.api_key)
+            rows.append((alias, ep.base_url, "healthy" if health else "unreachable"))
+        except DependencyError as exc:
+            rows.append((alias, "-", f"error: {exc.details[0].type}"))
+    router.close()
+    for alias, url, state in rows:
+        console.print(f"{alias}\t{url}\t{state}")
+    return 0 if all("healthy" in r[2] for r in rows) else 1
 
 
 def main(argv: list[str]) -> int:  # pragma: no cover - entry via cli.main

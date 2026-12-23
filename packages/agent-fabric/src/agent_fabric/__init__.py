@@ -1,4 +1,4 @@
-"""agent_fabric - spec-driven pipelines and hierarchical agents over a LiteLLM proxy."""
+"""agent_fabric - spec-driven pipelines and hierarchical agents over the vendored llm-host."""
 
 from __future__ import annotations
 
