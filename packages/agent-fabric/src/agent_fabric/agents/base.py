@@ -96,7 +96,7 @@ class BaseAgent(ABC):
 
     @property
     def model(self) -> str:
-        """model alias this agent uses (its own ``model``, else the default for its kind)."""
+        """Model alias this agent uses (its own ``model``, else the default for its kind)."""
         return self.fabric.model_for(self.spec)
 
     def llm(self, ctx: RunContext, path: str) -> MeteredBackend:

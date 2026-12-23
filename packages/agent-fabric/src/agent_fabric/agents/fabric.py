@@ -155,7 +155,7 @@ class AgentFabric:
         return self._router_instance
 
     def model_for(self, spec: AgentSpec) -> str:
-        """model alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
+        """Model alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
         s = self.config.llm
         return spec.model or {"planner": s.planner_model, "supervisor": s.planner_model}.get(
             spec.kind, s.interpreter_model

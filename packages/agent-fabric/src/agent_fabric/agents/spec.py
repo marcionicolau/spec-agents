@@ -127,7 +127,7 @@ class ModelsConfig(BaseModel):
         return data
 
     @model_validator(mode="after")
-    def _fallbacks_exist(self) -> "ModelsConfig":
+    def _fallbacks_exist(self) -> ModelsConfig:
         for alias, entry in self.aliases.items():
             missing = [f for f in entry.fallbacks if f not in self.aliases]
             if missing:
