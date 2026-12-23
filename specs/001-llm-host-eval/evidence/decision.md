@@ -1,6 +1,6 @@
 # Decision record — evaluate replacing the LiteLLM proxy with llama.cpp llm-host (issue #212)
 
-**Date**: 2026-12-23 · **Spec**: `specs/001-llm-host-eval` · **Status**: DRAFT pending final chain results
+**Date**: 2026-12-23 · **Spec**: `specs/001-llm-host-eval` · **Status**: FINAL — decision executed in spec 002 (`002-prune-litellm`)
 
 ## Decision
 
@@ -47,3 +47,23 @@ not quality statements about the host design.
 2. CUDA backend build for linux-x64 (or ReBAR requirement documented) — G2.
 3. spec-agents client fix: EOF-without-`[DONE]` is an error — independent small fix, valid with or without migration.
 4. Re-run this evaluation on the extracted host when G1/G2 land.
+
+
+## Final comparison outcomes (evidence/comparison.md)
+
+- **statistics** (the calibration domain): arm B (llm-host, 7B) 3/4 passed mean 0.675 vs arm C (proxy+ollama,
+  *identical weights*) 1/4 mean 0.25 — the grammar-enforcement advantage is real and quantified even after fixing
+  the ollama chat-template confound discovered mid-eval. Arm A (14B baseline) 3/4 mean 0.725/0.950 across repeats
+  (noise floor |Δmean| 0.225 — run-to-run variance is large).
+- seasonal_trend fails on BOTH 7B arms (B and C) but passes on A — a model-size capability effect, not a backend regression.
+- csv_ingest: A passes, B fails — same size confound direction; lakehouse suite is weak even on the incumbent (1/3).
+- small_patch (coworker): B passes 0.9 where A scored 0 (proxy-contaminated) — host handles moderate prompts correctly.
+- Speed: B is CPU-bound and slower in wall time (Vulkan/no-ReBAR hardware, see hardware.md) — G2 remains the main
+  deployment caveat, but irrelevant where the host can use CUDA/Metal properly.
+
+## Execution
+
+The owner decided mid-eval to go directly to migration: spec **002-prune-litellm** implements the endgame —
+vendored host in `host/`, Python shim router owning G1 per-alias routing + G5 resilience, strict `[DONE]`
+enforcement closing the G3 silent-truncation hole client-side, full LiteLLM removal. G2 (GPU backends) and
+multi-platform builds remain documented follow-ups, as does tool-calling support.

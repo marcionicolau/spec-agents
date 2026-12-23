@@ -1,0 +1,142 @@
+{
+  "domains": {
+    "coworker": {
+      "review_executor": {
+        "scores": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": null
+        },
+        "delta_B_minus_A": 0.0,
+        "delta_C_minus_A": null,
+        "attempts": {
+          "A": null,
+          "B": null,
+          "C": null
+        }
+      },
+      "small_patch": {
+        "scores": {
+          "A": 0.0,
+          "B": 0.9,
+          "C": null
+        },
+        "delta_B_minus_A": 0.9,
+        "delta_C_minus_A": null,
+        "attempts": {
+          "A": null,
+          "B": 2,
+          "C": null
+        }
+      }
+    },
+    "lakehouse": {
+      "api_ingest": {
+        "scores": {
+          "A": 0.0,
+          "B": 0.85,
+          "C": null
+        },
+        "delta_B_minus_A": 0.85,
+        "delta_C_minus_A": null,
+        "attempts": {
+          "A": null,
+          "B": 2,
+          "C": null
+        }
+      },
+      "csv_ingest": {
+        "scores": {
+          "A": 0.85,
+          "B": 0.0,
+          "C": null
+        },
+        "delta_B_minus_A": -0.85,
+        "delta_C_minus_A": null,
+        "attempts": {
+          "A": 2,
+          "B": null,
+          "C": null
+        }
+      },
+      "design_only": {
+        "scores": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": null
+        },
+        "delta_B_minus_A": 0.0,
+        "delta_C_minus_A": null,
+        "attempts": {
+          "A": null,
+          "B": null,
+          "C": null
+        }
+      }
+    },
+    "statistics": {
+      "plot_types": {
+        "scores": {
+          "A": 1.0,
+          "B": 0.9,
+          "C": 1.0
+        },
+        "delta_B_minus_A": -0.1,
+        "delta_C_minus_A": 0.0,
+        "attempts": {
+          "A": 1,
+          "B": 3,
+          "C": 1
+        }
+      },
+      "seasonal_trend": {
+        "scores": {
+          "A": 1.0,
+          "B": 0.0,
+          "C": 0.0
+        },
+        "delta_B_minus_A": -1.0,
+        "delta_C_minus_A": -1.0,
+        "attempts": {
+          "A": 1,
+          "B": null,
+          "C": null
+        }
+      },
+      "treatment_effect": {
+        "scores": {
+          "A": 0.9,
+          "B": 0.9,
+          "C": 0.0
+        },
+        "delta_B_minus_A": 0.0,
+        "delta_C_minus_A": -0.9,
+        "attempts": {
+          "A": 1,
+          "B": 2,
+          "C": null
+        }
+      },
+      "yield_drivers": {
+        "scores": {
+          "A": 0.0,
+          "B": 0.9,
+          "C": 0.0
+        },
+        "delta_B_minus_A": 0.9,
+        "delta_C_minus_A": 0.0,
+        "attempts": {
+          "A": null,
+          "B": 2,
+          "C": null
+        }
+      }
+    }
+  },
+  "variance_floor": {
+    "statistics": {
+      "max_case_delta": 0.9,
+      "mean_delta": 0.22499999999999998
+    }
+  }
+}
