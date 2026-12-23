@@ -31,30 +31,29 @@ from urllib.request import url2pathname
 from uuid import uuid4
 
 from ..cancel import CancelToken
-from ..errors import DependencyError, ErrorDetail, FabricError
+from ..errors import DependencyError, ErrorDetail, FabricError, MissingOptionalDependency
 from ..report import render_markdown
 
-try:
+if TYPE_CHECKING:  # pragma: no cover
     import acp
     from acp import schema
-except ImportError as exc:
-    raise DependencyError(
-        "the ACP server needs the 'acp' extra",
-        [
-            ErrorDetail(
-                type="missing_dependency",
-                msg="agent-client-protocol is not installed",
-                hint="pip install 'spec-agents-core[acp]'",
-            )
-        ],
-    ) from exc
 
-if TYPE_CHECKING:  # pragma: no cover
     from ..agents import AgentFabric
     from ..agents.runtime import AgentRunReport, TraceEvent
+else:
+    try:
+        import acp
+        from acp import schema
+    except ImportError:  # pragma: no cover
+        acp = schema = None
 
 log = logging.getLogger(__name__)
 Loader = Callable[[str], tuple[str, Any]]
+
+
+def _require_acp() -> None:
+    if acp is None:
+        raise MissingOptionalDependency("agent-client-protocol", "acp")
 
 
 @dataclass
@@ -88,6 +87,7 @@ def _local_file(uri: str, cwd: Path) -> Path:
 
 def read_prompt(blocks: list[Any], cwd: Path, load: Loader) -> tuple[str, dict[str, Any]]:
     """Split ACP content blocks into the run's instruction and its input artifacts."""
+    _require_acp()
     text: list[str] = []
     inputs: dict[str, Any] = {}
 
@@ -123,6 +123,7 @@ class FabricAcpAgent:
     """ACP agent backed by one `AgentFabric` (implements the ``acp.Agent`` protocol)."""
 
     def __init__(self, fabric: AgentFabric, load: Loader) -> None:
+        _require_acp()
         self.fabric = fabric
         self.load = load
         self.sessions: dict[str, _Session] = {}
@@ -172,7 +173,7 @@ class FabricAcpAgent:
             instruction, inputs = read_prompt(prompt, s.cwd, self.load)
             report = await self._run(session_id, instruction, inputs, token)
         except FabricError as exc:
-            raise acp.RequestError.invalid_params(exc.report().model_dump(mode="json")) from exc
+            raise acp.RequestError.invalid_params(exc.report.model_dump(mode="json")) from exc
         finally:
             token.cancel("turn ended")  # also stops the worker thread when the client disconnects
             s.cancel = None
@@ -240,11 +241,12 @@ async def serve(fabric: AgentFabric, load: Loader) -> None:
 
     stdout belongs to the protocol, so it is moved to a private descriptor and anything a pack prints goes to stderr.
     """
+    agent: Any = FabricAcpAgent(fabric, load)  # the SDK routes methods the agent does not define to "method not found"
+    if os.name == "nt":  # the SDK writes to sys.stdout there, so it cannot be redirected
+        await acp.run_agent(agent)
+        return
     from acp.stdio import stdio_streams
 
-    if os.name == "nt":  # the SDK writes to sys.stdout there, so it cannot be redirected
-        await acp.run_agent(FabricAcpAgent(fabric, load))
-        return
     saved = sys.stdout
     sys.stdout = os.fdopen(os.dup(1), "w")
     os.dup2(2, 1)
@@ -253,7 +255,7 @@ async def serve(fabric: AgentFabric, load: Loader) -> None:
     finally:
         sys.stdout = saved
     with contextlib.redirect_stdout(sys.stderr):
-        await acp.run_agent(FabricAcpAgent(fabric, load), writer, reader)
+        await acp.run_agent(agent, writer, reader)
 
 
 __all__ = ["FabricAcpAgent", "read_prompt", "serve"]

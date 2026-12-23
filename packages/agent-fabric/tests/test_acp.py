@@ -115,6 +115,20 @@ def test_unknown_session_is_a_protocol_error(tmp_path):
     talk(turn)(tmp_path)
 
 
+def test_errors_reach_the_client_as_located_reports_and_free_the_session(tmp_path):
+    async def turn(conn, client, sid):
+        for _ in range(2):  # the second try must fail the same way, not with "a turn is already running"
+            with pytest.raises(acp.RequestError) as err:
+                await conn.prompt(session_id=sid, prompt=[schema.ImageContentBlock(data="", mime_type="image/png")])
+            assert err.value.data["category"] == "dependency"
+            assert err.value.data["details"][0]["type"] == "bad_input"
+        with pytest.raises(acp.RequestError) as err:
+            await conn.list_sessions()
+        assert err.value.code == -32601  # method not found
+
+    talk(turn)(tmp_path)
+
+
 def test_read_prompt_rejects_what_it_cannot_use(tmp_path):
     root = tmp_path / "project"
     root.mkdir()
