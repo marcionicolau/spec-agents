@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -187,7 +188,7 @@ class ModelRouter:
             APP_DATA_DIR=str(runtime_dir),
             CAUSERIE_TEST_MODEL=str(gguf),
         )
-        log = open(runtime_dir / "host.log", "w")
+        log = open(runtime_dir / "host.log", "w")  # noqa: SIM115 - must outlive the child; closed on process exit
         proc = subprocess.Popen(
             ["node", str(main_js)], env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
         )
@@ -234,10 +235,8 @@ class ModelRouter:
         """Terminate every owned instance; adopted instances are left running."""
         for inst in self._instances.values():
             if inst.owned and _pid_alive(inst.pid):
-                try:
+                with suppress(OSError):
                     os.kill(inst.pid, signal.SIGTERM)
-                except OSError:
-                    pass
         self._instances.clear()
 
     def __enter__(self) -> ModelRouter:
@@ -248,10 +247,8 @@ class ModelRouter:
 
     @staticmethod
     def _kill(proc: subprocess.Popen) -> None:
-        try:
+        with suppress(OSError):
             proc.terminate()
-        except OSError:
-            pass
 
 
 def probe_health(url: str, token: str, timeout: float = 5.0) -> bool:

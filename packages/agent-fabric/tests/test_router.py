@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import sys
-import time
 from pathlib import Path
 
 import pytest
 
-from agent_fabric.agents.spec import ModelEntry, ModelsConfig
+from agent_fabric.agents.spec import ModelsConfig
 from agent_fabric.errors import DependencyError
 from agent_fabric.llm.router import ModelRouter
 
@@ -35,7 +33,7 @@ srv.serve_forever()
 '''
 
 
-@pytest.fixture()
+@pytest.fixture
 def fake_node(monkeypatch, tmp_path):
     """Intercept subprocess.Popen so 'node main.js' runs the fake python host instead."""
     launcher = tmp_path / "fake_host.py"

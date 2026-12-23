@@ -158,7 +158,7 @@ class HostBackend:
         last_error: DependencyError | None = None
         for alias in aliases:
             retries, _ = self._policy(alias)
-            for attempt in range(1 + retries):
+            for _attempt in range(1 + retries):
                 try:
                     return self._complete_once(messages, alias, json_mode, temperature)
                 except DependencyError as exc:
@@ -418,9 +418,9 @@ class ScriptedBackend:
 
 __all__ = [
     "AsyncLLMBackend",
+    "HostBackend",
     "LLMBackend",
     "LLMSettings",
-    "HostBackend",
     "Message",
     "ScriptedBackend",
     "StreamingLLMBackend",
