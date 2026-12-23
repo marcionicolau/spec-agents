@@ -2,7 +2,7 @@
 
 from .backends import (
     AsyncLLMBackend,
-    LiteLLMProxyBackend,
+    HostBackend,
     LLMBackend,
     LLMSettings,
     ScriptedBackend,
@@ -23,7 +23,7 @@ __all__ = [
     "LLMParamRepairer",
     "LLMPlanner",
     "LLMSettings",
-    "LiteLLMProxyBackend",
+    "HostBackend",
     "PlanningOutcome",
     "PydanticAIPlanner",
     "RuleInterpreter",

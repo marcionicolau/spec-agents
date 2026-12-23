@@ -11,7 +11,7 @@ import pytest
 
 from agent_fabric.agents.runtime import Budget, BudgetSettings, RunContext
 from agent_fabric.errors import BudgetExceeded, DependencyError
-from agent_fabric.llm import LiteLLMProxyBackend, LLMSettings, ScriptedBackend, SyncToAsyncBackend
+from agent_fabric.llm import HostBackend, LLMSettings, ScriptedBackend, SyncToAsyncBackend
 
 MSG = [{"role": "user", "content": "hi"}]
 
@@ -102,7 +102,7 @@ def proxy():
     srv = HTTPServer(("127.0.0.1", 0), _Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     _Handler.mode = "ok"
-    yield LiteLLMProxyBackend(LLMSettings(base_url=f"http://127.0.0.1:{srv.server_port}/v1", timeout_s=5))
+    yield HostBackend(LLMSettings(base_url=f"http://127.0.0.1:{srv.server_port}/v1", timeout_s=5))
     srv.shutdown()
     srv.server_close()
 
@@ -124,7 +124,7 @@ def test_proxy_astream_errors_are_dependency_errors(proxy):
 
 
 def test_proxy_astream_unreachable():
-    b = LiteLLMProxyBackend(LLMSettings(base_url="http://127.0.0.1:1/v1", timeout_s=2))
+    b = HostBackend(LLMSettings(base_url="http://127.0.0.1:1/v1", timeout_s=2))
     with pytest.raises(DependencyError) as e:
         asyncio.run(collect(b.astream(MSG)))
     assert e.value.report.details[0].type == "connection_error"

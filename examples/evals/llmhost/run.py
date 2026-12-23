@@ -20,7 +20,7 @@ from agent_fabric import build_registry  # noqa: E402
 from agent_fabric.agents import AgentsConfig  # noqa: E402
 from agent_fabric.evals import load_cases, score_plan  # noqa: E402
 from agent_fabric.errors import FabricError  # noqa: E402
-from agent_fabric.llm import LiteLLMProxyBackend, LLMPlanner  # noqa: E402
+from agent_fabric.llm import HostBackend, LLMPlanner  # noqa: E402
 from agent_fabric.pipeline import PipelineInputs  # noqa: E402
 from examples.run_demo import make_data  # noqa: E402
 from examples.evals.llmhost.host import launch_host  # noqa: E402
@@ -93,7 +93,7 @@ def run_domain(arm: str, domain: str, repeat_index: int) -> dict:
         handle, base_url, token, models, backend_meta = launch_arm(arm, work)
         overlay = overlay_config(ROOT / agents_dir, base_url, token, extra_llm={"timeout_s": "900"} if arm == "B" else None)
         cfg = AgentsConfig.load(overlay)
-        planner = LLMPlanner(LiteLLMProxyBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
+        planner = LLMPlanner(HostBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
         for case in cases:
             t0 = time.monotonic()
             try:

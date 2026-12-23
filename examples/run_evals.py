@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))  # lets `examples.run_demo` be imported
 from agent_fabric import build_registry  # noqa: E402
 from agent_fabric.agents import AgentsConfig  # noqa: E402
 from agent_fabric.evals import evaluate_planner, load_cases  # noqa: E402
-from agent_fabric.llm import LiteLLMProxyBackend, LLMPlanner  # noqa: E402
+from agent_fabric.llm import HostBackend, LLMPlanner  # noqa: E402
 from agent_fabric.pipeline import PipelineInputs  # noqa: E402
 from examples.run_demo import make_data  # noqa: E402
 from stat_fabric.rules import StatsRulePlanner  # noqa: E402
@@ -51,7 +51,7 @@ def evaluate(domain: str = "statistics", mode: str = "rules"):
         }
     if mode == "live":
         cfg = AgentsConfig.load(ROOT / agents_dir)
-        planner = LLMPlanner(LiteLLMProxyBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
+        planner = LLMPlanner(HostBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
     else:
         planner = StatsRulePlanner(registry)
     return evaluate_planner(planner, cases, inputs)

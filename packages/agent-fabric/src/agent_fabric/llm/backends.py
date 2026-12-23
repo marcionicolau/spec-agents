@@ -1,7 +1,7 @@
-"""LLM backends. Everything talks to the LiteLLM proxy through its OpenAI-compatible API.
+"""LLM backends. Everything talks to the vendored llm-host through its OpenAI-compatible API.
 
-The proxy owns model routing (aliases -> Ollama models, fallbacks, retries,
-timeouts); this code only knows *aliases* such as ``local-planner``.
+A `ModelRouter` (llm/router.py) owns alias resolution, host lifecycle and resilience policy;
+this code only knows *aliases* such as ``local-planner`` (spec 002).
 """
 
 from __future__ import annotations
@@ -129,11 +129,17 @@ class SyncToAsyncBackend:
             yield text
 
 
-class LiteLLMProxyBackend:
-    """Minimal OpenAI-compatible client (stdlib only) for the LiteLLM proxy."""
+class HostBackend:
+    """Minimal OpenAI-compatible client (stdlib only) for the vendored llm-host.
 
-    def __init__(self, settings: LLMSettings | None = None) -> None:
+    With a ``router`` (ModelRouter), each call resolves its endpoint per model alias — per-alias
+    models, timeouts and lifecycle are the router's business. Without one, the static
+    ``settings.base_url``/``api_key`` are used (tests, custom deployments).
+    """
+
+    def __init__(self, settings: LLMSettings | None = None, router: object | None = None) -> None:
         self.s = settings or LLMSettings()
+        self.router = router
 
     def complete(
         self,
@@ -143,14 +149,14 @@ class LiteLLMProxyBackend:
         json_mode: bool = False,
         temperature: float | None = None,
     ) -> str:
-        """POST a chat completion to the LiteLLM proxy (OpenAI-compatible ``/chat/completions``) and return the message text.
+        """POST a chat completion (OpenAI-compatible ``/chat/completions``) and return the message text.
 
         ``model`` defaults to the planner alias of the settings. Raises `DependencyError` with a hint for an HTTP error (``http_error``), an unreachable
         proxy (``connection_error``) or an unexpected response shape (``bad_response``).
         """
         req = self._request(messages, model, json_mode, temperature, stream=False)
         try:
-            with urllib.request.urlopen(req, timeout=self.s.timeout_s) as resp:
+            with urllib.request.urlopen(req, timeout=self._timeout(model)) as resp:
                 payload = json.loads(resp.read())
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise self._dependency_error(exc) from exc
@@ -158,7 +164,7 @@ class LiteLLMProxyBackend:
             return payload["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as exc:
             raise DependencyError(
-                "Unexpected response shape from proxy", [ErrorDetail(type="bad_response", msg=str(payload)[:300])]
+                "Unexpected response shape from host", [ErrorDetail(type="bad_response", msg=str(payload)[:300])]
             ) from exc
 
     async def acomplete(
@@ -187,25 +193,38 @@ class LiteLLMProxyBackend:
         Blocking; failures are raised as `DependencyError` exactly like `complete`, a malformed event is ``bad_response``.
         """
         req = self._request(messages, model, json_mode, temperature, stream=True)
+        done = False
         try:
-            with urllib.request.urlopen(req, timeout=self.s.timeout_s) as resp:
+            with urllib.request.urlopen(req, timeout=self._timeout(model)) as resp:
                 for raw in resp:
                     line = raw.decode(errors="replace").strip()
                     if not line.startswith("data:"):
                         continue
                     data = line[5:].strip()
                     if data == "[DONE]":
+                        done = True
                         break
                     try:
                         delta = json.loads(data)["choices"][0]["delta"].get("content") or ""
                     except (KeyError, IndexError, TypeError, ValueError) as exc:
                         raise DependencyError(
-                            "Unexpected stream event from proxy", [ErrorDetail(type="bad_response", msg=data[:300])]
+                            "Unexpected stream event from host", [ErrorDetail(type="bad_response", msg=data[:300])]
                         ) from exc
                     if delta:
                         yield delta
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise self._dependency_error(exc) from exc
+        if not done:
+            raise DependencyError(
+                "Stream ended without [DONE] — output silently truncated, discarding",
+                [
+                    ErrorDetail(
+                        type="stream_truncated",
+                        msg="connection closed cleanly but the stream terminator never arrived",
+                        hint="retry; if persistent, the host may be overloaded or misbehaving",
+                    )
+                ],
+            )
 
     async def astream(
         self,
@@ -250,33 +269,48 @@ class LiteLLMProxyBackend:
             body["response_format"] = {"type": "json_object"}
         if stream:
             body["stream"] = True
+        base_url, api_key = self._endpoint(model)
         return urllib.request.Request(
-            self.s.base_url.rstrip("/") + "/chat/completions",
+            base_url.rstrip("/") + "/chat/completions",
             data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.s.api_key}"},
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
             method="POST",
         )
+
+    def _endpoint(self, model: str | None) -> tuple[str, str]:
+        if self.router is not None:
+            ep = self.router.endpoint(model or self.s.planner_model)
+            return ep.base_url, ep.api_key
+        return self.s.base_url, self.s.api_key
+
+    def _timeout(self, model: str | None) -> float:
+        if self.router is not None:
+            try:
+                return self.router.endpoint(model or self.s.planner_model).timeout_s
+            except DependencyError:
+                raise
+        return self.s.timeout_s
 
     def _dependency_error(self, exc: Exception) -> DependencyError:
         if isinstance(exc, urllib.error.HTTPError):
             detail = exc.read().decode(errors="replace")[:500]
             return DependencyError(
-                f"LiteLLM proxy returned HTTP {exc.code}",
+                f"model host returned HTTP {exc.code}",
                 [
                     ErrorDetail(
                         type="http_error",
                         msg=detail,
-                        hint="check model alias in config/litellm_config.yaml and that Ollama has pulled it",
+                        hint="check the alias in the fabric.md models: section and that the host loaded its GGUF",
                     )
                 ],
             )
         return DependencyError(
-            "LiteLLM proxy is unreachable",
+            "model host is unreachable",
             [
                 ErrorDetail(
                     type="connection_error",
                     msg=str(exc)[:300],
-                    hint=f"start it: litellm --config config/litellm_config.yaml (expected at {self.s.base_url})",
+                    hint=f"the vendored host should auto-launch; check node is installed and host/dist/main.js exists (expected at {self.s.base_url})",
                 )
             ],
         )
@@ -352,7 +386,7 @@ __all__ = [
     "AsyncLLMBackend",
     "LLMBackend",
     "LLMSettings",
-    "LiteLLMProxyBackend",
+    "HostBackend",
     "Message",
     "ScriptedBackend",
     "StreamingLLMBackend",
