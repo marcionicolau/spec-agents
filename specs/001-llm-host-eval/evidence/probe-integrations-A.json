@@ -1,0 +1,17 @@
+{
+  "probe": "integrations",
+  "arm": "A",
+  "verdict": "pass",
+  "observed": {
+    "litellm_sdk": {
+      "ok": true,
+      "text": " if the following is a valid English sen"
+    },
+    "openai_sdk": {
+      "ok": true,
+      "text": " if the following is a valid English sen"
+    }
+  },
+  "raw_excerpt": "",
+  "ran_at": "2026-12-23T12:24:20.466844+00:00"
+}

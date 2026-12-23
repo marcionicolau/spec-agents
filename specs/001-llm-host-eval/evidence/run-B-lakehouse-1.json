@@ -1,0 +1,59 @@
+{
+  "arm": "B",
+  "domain": "lakehouse",
+  "backend": {
+    "kind": "llm-host",
+    "url": "http://127.0.0.1:42873/v1",
+    "version": "engine-services/1",
+    "device": "see hardware.md"
+  },
+  "models": {
+    "local-planner": "Qwen2.5-7B-Instruct-Q4_K_M.gguf (shared)",
+    "local-writer": "same",
+    "local-fast": "same"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T12:14:23.656559+00:00",
+  "finished_at": "2026-12-23T12:23:28.597369+00:00",
+  "cases": [
+    {
+      "id": "csv_ingest",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 180.35,
+      "errors": [
+        "dependency: LiteLLM proxy is unreachable"
+      ],
+      "components": []
+    },
+    {
+      "id": "api_ingest",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 180.29,
+      "errors": [
+        "dependency: LiteLLM proxy is unreachable"
+      ],
+      "components": []
+    },
+    {
+      "id": "design_only",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 180.14,
+      "errors": [
+        "dependency: LiteLLM proxy is unreachable"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 3,
+  "repeat": 1
+}

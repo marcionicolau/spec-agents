@@ -91,7 +91,7 @@ def run_domain(arm: str, domain: str, repeat_index: int) -> dict:
     out_cases, crashes = [], 0
     try:
         handle, base_url, token, models, backend_meta = launch_arm(arm, work)
-        overlay = overlay_config(ROOT / agents_dir, base_url, token)
+        overlay = overlay_config(ROOT / agents_dir, base_url, token, extra_llm={"timeout_s": "900"} if arm == "B" else None)
         cfg = AgentsConfig.load(overlay)
         planner = LLMPlanner(LiteLLMProxyBackend(cfg.llm), registry, cfg.llm, cfg.agents[agent].domains)
         for case in cases:

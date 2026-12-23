@@ -1,0 +1,46 @@
+{
+  "arm": "A",
+  "domain": "coworker",
+  "backend": {
+    "kind": "litellm-proxy",
+    "url": "http://localhost:4000/v1",
+    "version": "as-deployed"
+  },
+  "models": {
+    "local-planner": "qwen2.5:14b-instruct",
+    "local-writer": "llama3.1:8b-instruct-q5_K_M",
+    "local-fast": "qwen2.5:7b-instruct"
+  },
+  "hardware": "see hardware.md",
+  "started_at": "2026-12-23T12:23:30.961118+00:00",
+  "finished_at": "2026-12-23T12:24:28.892695+00:00",
+  "cases": [
+    {
+      "id": "review_executor",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 57.5,
+      "errors": [
+        "dependency: LiteLLM proxy is unreachable"
+      ],
+      "components": []
+    },
+    {
+      "id": "small_patch",
+      "passed": false,
+      "score": 0.0,
+      "llm_calls": null,
+      "correction_attempts": null,
+      "wall_s": 0.0,
+      "errors": [
+        "dependency: LiteLLM proxy is unreachable"
+      ],
+      "components": []
+    }
+  ],
+  "suite_passed": false,
+  "crashes": 2,
+  "repeat": 1
+}
