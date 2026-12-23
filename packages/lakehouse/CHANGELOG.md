@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/marcionicolau/spec-agents/compare/lakehouse-v0.2.1...lakehouse-v0.3.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agent-fabric:** LiteLLMProxyBackend, the litellm dependency, config/litellm_config.yaml and the LITELLM_* variables are removed. See docs/migration-litellm-removal.md.
+
+### Features
+
+* **agent-fabric:** replace LiteLLM+Ollama with vendored llm-host ([#216](https://github.com/marcionicolau/spec-agents/issues/216)) ([f54a014](https://github.com/marcionicolau/spec-agents/commit/f54a014a5b608261171568ce81cb789d2ef0539c))
+
 ## [0.2.1](https://github.com/marcionicolau/spec-agents/compare/lakehouse-v0.2.0...lakehouse-v0.2.1) (2026-10-02)
 
 
