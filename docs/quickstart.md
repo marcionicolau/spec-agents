@@ -6,7 +6,7 @@ repository; the packages are not published to an index yet.
 ## 1. Install the workspace
 
 ```bash
-git clone https://github.com/marcionicolau/spec-agents && cd spec-agents
+git clone --recurse-submodules https://github.com/marcionicolau/spec-agents && cd spec-agents
 uv sync --all-packages --group dev        # add --all-extras for PydanticAI, DSPy, CrewAI, LangChain
 uv run agent-fabric catalog --skills examples/notes/skills
 ```
@@ -67,7 +67,7 @@ Every LLM call is charged to the budget in `fabric.md` (`max_llm_calls`, `max_de
 ## 4. Use a real model
 
 Drop a GGUF model file into `./models/` (e.g. a Qwen2.5-Instruct quant from Hugging Face) and just run — the
-vendored llm-host auto-launches on first use, and the aliases `local-planner`/`local-writer`/`local-fast`
+llm-host in `host/` (a git submodule: `git submodule update --init` if it is empty) auto-launches on first use, and the aliases `local-planner`/`local-writer`/`local-fast`
 all resolve to it. Bind different models per alias with a `models:` section in fabric.md (see `config/models.example.yaml`):
 
 ```bash

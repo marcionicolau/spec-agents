@@ -23,7 +23,7 @@ If a package is not on PyPI yet, install from a checkout: wheels are also attach
 ## From a checkout (to run the examples)
 
 ```bash
-git clone https://github.com/marcionicolau/spec-agents && cd spec-agents
+git clone --recurse-submodules https://github.com/marcionicolau/spec-agents && cd spec-agents
 uv sync --all-packages --group dev        # add --all-extras for PydanticAI, DSPy, CrewAI, LangChain
 uv run agent-fabric catalog --skills examples/notes/skills
 ```

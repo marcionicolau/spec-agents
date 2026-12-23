@@ -1,7 +1,7 @@
 # Migration: LiteLLM/Ollama removal → vendored llm-host
 
 spec-agents no longer uses a LiteLLM proxy or Ollama. Models are served by the
-vendored llm-host (`host/` in this repo) — direct llama.cpp inference with an
+llm-host (`host/`, a git submodule of `bavard-io/llm-host`; run `git submodule update --init`) — direct llama.cpp inference with an
 OpenAI-compatible endpoint, auto-launched per model by the Python shim
 (`agent_fabric.llm.router`). Golden rule 6 is preserved: agent/pipeline config
 still references **aliases only** (`local-planner`, `local-writer`, `local-fast`).

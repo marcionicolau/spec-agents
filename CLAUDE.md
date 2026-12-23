@@ -35,7 +35,7 @@ add a component, pipeline or agent, or before you change guidance text**.
    no error strings.
 5. **No LLM-authored code or formulas are executed.** (Stats: formulas are built from validated column names.)
 6. **Models are referenced by alias only** (`local-planner`, `local-writer`, `local-fast`);
-   concrete GGUF bindings live only in the fabric.md `models:` section — the vendored llm-host
+   concrete GGUF bindings live only in the fabric.md `models:` section — the llm-host submodule
    (`host/`) serves them, launched per-alias by the Python shim (`agent_fabric.llm.router`). No LiteLLM, no Ollama.
 7. **Optional frameworks stay optional** — PydanticAI, DSPy, CrewAI, LangChain are imported lazily in
    adapters/builders. The core imports none of them at module level.
@@ -56,7 +56,7 @@ packages/<pkg>/tests/    pack tests;  packages/<pkg>/config/  pack demo agent tr
 tests/                   cross-package suite (core + statistics + text packs)
 examples/                research_team, notes (code-free domain), docs (scripts embedded in the guide site, run by tests), evals, run_demo.py, run_evals.py
 website/                 Docusaurus user guide (Node 22+, pnpm); docs/ is the MkDocs contributor guide + API reference
-config/models.example.yaml   alias→GGUF example;   host/   vendored llm-host;   tools/check_wheels.py;   justfile;   docs/
+config/models.example.yaml   alias→GGUF example;   host/   llm-host (git submodule, bavard-io/llm-host);   tools/check_wheels.py;   justfile;   docs/
 ```
 
 ---

@@ -199,12 +199,13 @@ class ModelRouter:
         native = self._host_root / "native" / "linux-x64"
         if not main_js.is_file():
             raise DependencyError(
-                "vendored host runtime missing",
+                "model host runtime missing",
                 [
                     ErrorDetail(
                         type="host_missing",
                         msg=str(main_js),
-                        hint="repository incomplete — host/dist/main.js should be committed",
+                        hint="host/ is a git submodule: run `git submodule update --init` in the repository, "
+                        "or set SPEC_AGENTS_HOST_DIR",
                     )
                 ],
             )
