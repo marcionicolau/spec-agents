@@ -166,24 +166,31 @@ class PydanticAIPlanner:
         model: Any = None,
         domains: Iterable[str] | None = None,
         guidance: str = "",
+        router: object | None = None,
     ) -> None:
         try:
             import pydantic_ai  # noqa: F401
         except ImportError as exc:  # pragma: no cover
             raise MissingOptionalDependency("pydantic-ai-slim", "pydantic-ai") from exc
         self.registry, self.s, self._model = registry, settings or LLMSettings(), model
+        self.router = router
         self.domains = list(domains) if domains else None
         self.guidance = guidance
 
     def build_model(self) -> Any:
-        """The PydanticAI model for the planner alias, pointing at the LiteLLM proxy (an injected model takes precedence)."""
+        """The PydanticAI model for the planner alias, pointing at the vendored host (an injected model takes precedence)."""
         if self._model is not None:
             return self._model
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.openai import OpenAIProvider
 
+        base_url, api_key = self.s.base_url, self.s.api_key
+        router = getattr(self, "router", None)
+        if router is not None:
+            ep = router.endpoint(self.s.planner_model)
+            base_url, api_key = ep.base_url, ep.api_key
         return OpenAIChatModel(
-            self.s.planner_model, provider=OpenAIProvider(base_url=self.s.base_url, api_key=self.s.api_key)
+            self.s.planner_model, provider=OpenAIProvider(base_url=base_url, api_key=api_key)
         )
 
     def plan(self, objective: str, inputs: PipelineInputs, memory_context: str = "") -> PlanningOutcome:

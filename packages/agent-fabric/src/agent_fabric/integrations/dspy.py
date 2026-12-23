@@ -28,14 +28,23 @@ def _require() -> None:
         raise MissingOptionalDependency("dspy", "dspy")
 
 
-def configure_dspy(settings: LLMSettings | None = None, model: str | None = None) -> Any:
-    """Point DSPy at the LiteLLM proxy using the planner model of ``settings`` (or ``model``); returns the ``dspy.LM``."""
+def configure_dspy(settings: LLMSettings | None = None, model: str | None = None, router: object | None = None) -> Any:
+    """Point DSPy at the vendored host using the planner model of ``settings`` (or ``model``); returns the ``dspy.LM``.
+
+    With a ``router`` (ModelRouter), the endpoint is resolved per alias exactly like the fabric's own calls.
+    """
     _require()
     s = settings or LLMSettings()
+    alias = model or s.planner_model
+    if router is not None:
+        ep = router.endpoint(alias)
+        base_url, api_key = ep.base_url, ep.api_key
+    else:
+        base_url, api_key = s.base_url, s.api_key
     lm = dspy.LM(
-        f"openai/{model or s.planner_model}",
-        api_base=s.base_url,
-        api_key=s.api_key,
+        f"openai/{alias}",
+        api_base=base_url,
+        api_key=api_key,
         temperature=s.temperature,
         cache=False,
     )

@@ -1,9 +1,8 @@
-"""Live smoke tests against Ollama through the LiteLLM proxy — one per domain pack.
+"""Live smoke tests against the vendored llm-host — one per domain pack.
 
 Prerequisites (local workstation, CPU only):
-    ollama pull qwen2.5:7b-instruct
-    export OLLAMA_API_BASE=http://localhost:11434 LITELLM_MASTER_KEY=sk-local-dev
-    litellm --config examples/smoke/litellm_qwen25.yaml --port 4000   # all aliases -> qwen2.5:7b-instruct
+    drop a GGUF into ./models/ (e.g. Qwen2.5-7B-Instruct-Q4_K_M) — the host auto-launches,
+    all aliases share it unless fabric.md binds them to distinct files
 
 Usage:
     uv run python examples/smoke/smoke.py anova       # statistics pack: ANOVA on anova_trial.csv

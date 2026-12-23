@@ -4,7 +4,7 @@
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New/changed contract (frontmatter, Params, Result) | `pytest`; bump `version` (minor = new optional field, major = breaking); `just contracts` checks it against `origin/main` and CI enforces it on PRs                                                                                                                                 |
 | Body-only edit (SKILL.md/AGENT.md prose)           | `lint --strict`; `run_evals.py --mode live` — prose changes behaviour without changing code                                                                                                             |
-| Model alias swap in `litellm_config.yaml`          | `run_evals.py --mode live`; compare `mean_score` with the last run                                                                                                                                      |
+| Model alias swap in the fabric.md `models:` section | `run_evals.py --mode live`; compare `mean_score` with the last run                                                                                                                                      |
 | Coworker scorer / `context_select` change          | `python -m coworker_fabric.evals --root .` (deterministic, labeled cases in `examples/evals/context_cases.yaml`; also asserted in `packages/coworker/tests/test_coworker.py`); add a case for every retrieval bug you fix |
 | New skill / agent                                  | `scaffold` → fill sections → `lint --strict` → tests for its checks                                                                                                                                     |
 
@@ -34,7 +34,7 @@ score drops below `baseline - tolerance` (0.02), or when a case is added or remo
 an intended change run `just evals-update` and commit the diff in the same PR, so the new baseline is reviewed. Scores above
 baseline + tolerance are reported as improvements: refresh them too, so the gain is protected.
 
-Live LLM evals (`just evals live`, needs the LiteLLM proxy) are manual. PRs that change SKILL.md/AGENT.md/fabric.md prose or the
+Live LLM evals (`just evals live`, vendored llm-host auto-launches) are manual. PRs that change SKILL.md/AGENT.md/fabric.md prose or the
 model aliases are labelled `stage:needs-eval` automatically: run them, paste `mean_score` next to the previous one in the PR,
 then remove the label.
 

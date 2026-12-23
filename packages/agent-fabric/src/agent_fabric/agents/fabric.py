@@ -155,7 +155,7 @@ class AgentFabric:
         return self._router_instance
 
     def model_for(self, spec: AgentSpec) -> str:
-        """LiteLLM alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
+        """model alias for an agent: its own ``model``, else the planner alias for planners and supervisors and the interpreter alias for other kinds."""
         s = self.config.llm
         return spec.model or {"planner": s.planner_model, "supervisor": s.planner_model}.get(
             spec.kind, s.interpreter_model
@@ -173,7 +173,7 @@ class AgentFabric:
         return self.config.llm.model_copy(update=upd)
 
     def pydantic_ai_model(self, spec: AgentSpec) -> Any:
-        """The PydanticAI model for an agent, pointing at the LiteLLM proxy (``options.model_object`` overrides it for tests and custom providers). Requires the ``pydantic-ai`` extra."""
+        """The PydanticAI model for an agent, pointing at the vendored llm-host (``options.model_object`` overrides it for tests and custom providers). Requires the ``pydantic-ai`` extra."""
         if "model_object" in spec.options:  # tests / custom providers
             return spec.options["model_object"]
         from pydantic_ai.models.openai import OpenAIChatModel

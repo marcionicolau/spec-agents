@@ -55,7 +55,7 @@ event carries a `seq` giving the run a total order. Counters, trace and blackboa
 function agents and backends thread-safe when you raise it.
 
 **Streaming**: `fabric.run(..., on_delta=fn)` (and the CLI live view) receives `fn(path, text)` for the answer text of every
-LLM call as it is generated, when the backend can `stream()` (`LiteLLMProxyBackend`, `ScriptedBackend`); other backends just
+LLM call as it is generated, when the backend can `stream()` (`HostBackend`, `ScriptedBackend`); other backends just
 don't stream. The returned text, the budget and the trace are identical with or without a listener. Async callers can use
 `acomplete`/`astream` on the backends (`AsyncLLMBackend`, `StreamingLLMBackend`; `SyncToAsyncBackend` adapts any sync one).
 

@@ -23,8 +23,8 @@ type Message = dict[str, str]
 
 
 class LLMSettings(BaseModel):
-    base_url: str = Field(default_factory=lambda: os.getenv("LITELLM_BASE_URL", "http://localhost:4000/v1"))
-    api_key: str = Field(default_factory=lambda: os.getenv("LITELLM_API_KEY", "sk-local-dev"))
+    base_url: str = Field(default_factory=lambda: os.getenv("SPEC_AGENTS_BASE_URL", "http://localhost:4000/v1"))
+    api_key: str = Field(default_factory=lambda: os.getenv("SPEC_AGENTS_API_KEY", "sk-local-dev"))
     planner_model: str = "local-planner"
     interpreter_model: str = "local-writer"
     repair_model: str = "local-fast"
@@ -46,7 +46,7 @@ class LLMBackend(Protocol):
     ) -> str:
         """Return the model's answer text for a chat ``messages`` list.
 
-        ``model`` is a LiteLLM alias (backend default when ``None``), ``json_mode`` asks for a JSON object and ``temperature`` overrides the
+        ``model`` is a model alias (backend default when ``None``), ``json_mode`` asks for a JSON object and ``temperature`` overrides the
         backend default. Failures are raised as `DependencyError`.
         """
         ...

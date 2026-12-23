@@ -66,14 +66,14 @@ Every LLM call is charged to the budget in `fabric.md` (`max_llm_calls`, `max_de
 
 ## 4. Use a real model
 
-Start the LiteLLM gateway (aliases `local-planner`, `local-writer`, `local-fast` map to your Ollama models in
-`config/litellm_config.yaml`) and drop the scripted backend:
+Drop a GGUF model file into `./models/` (e.g. a Qwen2.5-Instruct quant from Hugging Face) and just run — the
+vendored llm-host auto-launches on first use, and the aliases `local-planner`/`local-writer`/`local-fast`
+all resolve to it. Bind different models per alias with a `models:` section in fabric.md (see `config/models.example.yaml`):
 
 ```bash
-export OLLAMA_API_BASE=http://localhost:11434 LITELLM_MASTER_KEY=sk-local-dev
-litellm --config config/litellm_config.yaml --port 4000
 uv run agent-fabric run examples/notes "Digest this meeting" --input transcript=meeting.txt
 # add --trace-out run.jsonl to dump every trace event as JSON lines, or --otel for OpenTelemetry spans
+# agent-fabric host status examples/notes   -> inspect the auto-launched fleet
 ```
 
 ## 5. Check your specs

@@ -115,13 +115,13 @@ evals-check:
 evals-update:
     uv run python examples/check_baselines.py --update
 
-# deterministic planner baseline; `just evals live` needs the LiteLLM proxy
+# deterministic planner baseline; `just evals live` uses the vendored llm-host (auto-launched; drop a GGUF in ./models/)
 evals mode="rules":
     uv run python examples/run_evals.py --mode {{mode}}
 
-# start the LiteLLM gateway at http://localhost:<port>/v1 in front of Ollama ($OLLAMA_API_BASE); override: `just litellm 4001 other.yaml`
-litellm port="4000" config="config/litellm_config.yaml":
-    OLLAMA_API_BASE="${OLLAMA_API_BASE:-http://localhost:11434}" LITELLM_MASTER_KEY="${LITELLM_MASTER_KEY:-sk-local-dev}" uv run --all-extras litellm --config {{config}} --port {{port}}
+# inspect the vendored model-host fleet for a config dir: `just host-status examples/notes`
+host-status config="examples/notes":
+    uv run agent-fabric host status {{config}}
 
 # local guard against direct pushes to main (this repo has no server-side branch protection)
 hooks:

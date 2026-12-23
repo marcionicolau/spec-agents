@@ -1,4 +1,4 @@
-# Planner regression cases for the lakehouse domain (live mode only; needs the LiteLLM proxy).
+# Planner regression cases for the lakehouse domain (live mode only; uses the vendored llm-host).
 #   python examples/run_evals.py --domain lakehouse --mode live
 cases:
   - name: csv_ingest

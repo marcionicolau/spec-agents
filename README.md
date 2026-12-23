@@ -13,7 +13,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/marcionicolau/spec-agents)](https://github.com/marcionicolau/spec-agents/commits/main)
 
 A **domain-agnostic core** for spec-driven pipelines and **hierarchical agent trees with sub-agents**, running on local LLMs
-(Ollama behind a **LiteLLM proxy**) and integrating **Pydantic/PydanticAI**, **DSPy**, **CrewAI** and **LangChain**.
+(served directly by the vendored **llm-host** in `host/` — no proxy, no external service) and integrating **Pydantic/PydanticAI**, **DSPy**, **CrewAI** and **LangChain**.
 Statistics, lakehouse, coworker and text are independent _domain packs_; the core imports none of them, and `packages/text-pack`
 shows it works for any domain.
 
@@ -176,8 +176,8 @@ just check                                         # everything CI runs: lint, s
 just docs-serve                                    # documentation with live reload (`just docs-serve doc` for the Docusaurus guide)
 pytest -q                                          # offline test suite
 python examples/run_demo.py --mode scripted        # simulated small-model mistakes + self-correction
-python examples/run_demo.py --mode offline         # proxy down: controlled degradation
-litellm --config config/litellm_config.yaml --port 4000 && python examples/run_demo.py --mode live
+python examples/run_demo.py --mode offline         # host down: controlled degradation
+python examples/run_demo.py --mode live            # drop a GGUF in ./models/ — the host auto-launches
 ```
 
 ```python

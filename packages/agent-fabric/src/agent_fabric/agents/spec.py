@@ -48,7 +48,7 @@ class AgentSpec(BaseModel):
     instructions: str = Field("", description="AGENT.md body: the agent's working instructions (system prompt)")
     source: str | None = Field(None, description="file the spec was loaded from")
     description: str = Field("", description="what a parent router sees when choosing this agent (default: goal)")
-    model: str | None = Field(None, description="LiteLLM proxy alias; None = settings default for the kind")
+    model: str | None = Field(None, description="model alias; None = settings default for the kind")
     temperature: float | None = Field(None, ge=0, le=2)
     max_retries: int | None = Field(None, ge=1, le=6)
     fallback: str | None = Field(None, description="backend used when this one fails to build or run")

@@ -112,11 +112,11 @@ class _Base(BaseModel):
 
 
 class PromptOptions(BaseModel):
-    """Tuning for ``runtime: prompt`` components (all optional, LiteLLM aliases only)."""
+    """Tuning for ``runtime: prompt`` components (all optional, model aliases only)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    model: str | None = Field(None, description="LiteLLM proxy alias; None = the run's interpreter model")
+    model: str | None = Field(None, description="model alias; None = the run's interpreter model")
     temperature: float | None = Field(None, ge=0, le=2)
     grounding: bool = Field(True, description="reject output numbers that do not appear in the inputs/params")
 

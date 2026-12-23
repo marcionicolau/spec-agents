@@ -63,6 +63,17 @@ def _load_input(spec: str) -> tuple[str, Any]:
     return name, p.read_text(encoding="utf-8")
 
 
+def _close_router(fabric: Any) -> None:
+    """Terminate shim-owned host instances at the end of a CLI run (no orphaned models in RAM)."""
+    try:
+        backend = fabric._backend
+        router = getattr(backend, "router", None) if backend is not None else None
+        if router is not None:
+            router.close()
+    except AttributeError:
+        pass
+
+
 # ============================================================================ commands
 def cmd_run(a: Any, console: Console, backend: Any = None) -> int:
     from rich.live import Live
@@ -109,6 +120,7 @@ def cmd_run(a: Any, console: Console, backend: Any = None) -> int:
     finally:
         for s in sinks:
             s.close()
+        _close_router(fabric)
     if a.out:
         Path(a.out).write_text(render_markdown(report), encoding="utf-8")
         console.print(f"[dim]report written to {a.out}[/]")
