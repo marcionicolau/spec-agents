@@ -83,7 +83,7 @@ packages/<pkg>/tests/            pack tests (statistics, lakehouse, coworker; ag
 packages/<pkg>/config/           lakehouse: fabric.md + lakehouse_team, dag_engineer, dag_reviewer, schema_designer
                                  coworker:  fabric.md + pair_programmer, context_scout, code_critic, patch_author
 tests/                           cross-package suite: core exercised against the statistics + text packs
-host/                            llm-host, a git submodule of bavard-io/llm-host (node runtime + prebuilt llama.cpp native addon)
+host/                            llm-host, a git submodule of bavard-io/souffleur (node runtime + prebuilt llama.cpp native addon)
 config/models.example.yaml       alias→GGUF binding example (copied into fabric.md models:)
 examples/research_team/          fabric.md + agents/<name>/AGENT.md (statistics + text research team)
 examples/notes/                  code-free demo domain: fabric.md (`skill_dirs`), note_taker planner, 3 prompt skills
