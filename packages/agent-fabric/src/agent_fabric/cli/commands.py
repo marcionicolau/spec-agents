@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from .. import build_registry, domain_loader
 from ..agents import AgentFabric, AgentsConfig
-from ..errors import DependencyError, ErrorDetail
+from ..errors import AgentConfigError, DependencyError, ErrorDetail
 from ..report import render_markdown
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -149,6 +149,18 @@ def cmd_export_skills(a: Any, console: Console) -> int:
         console.print(f"[red]ERROR[/] {p}", highlight=False)
     console.print(f"{len(written)} skill(s) exported to {a.out}, {len(problems)} problem(s)")
     return 1 if problems else 0
+
+
+def cmd_acp(a: Any, console: Console, backend: Any = None) -> int:
+    import asyncio
+
+    from ..integrations.acp import serve
+
+    fabric = _fabric(a, backend)
+    if issues := fabric.validate():
+        raise AgentConfigError("the agent tree is not valid", issues)
+    asyncio.run(serve(fabric, _load_input))
+    return 0
 
 
 def cmd_agents(a: Any, console: Console) -> int:

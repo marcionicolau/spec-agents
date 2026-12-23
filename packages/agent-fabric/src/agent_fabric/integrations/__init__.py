@@ -1,1 +1,1 @@
-"""Optional framework integrations (DSPy, CrewAI). Imported lazily."""
+"""Optional framework integrations (DSPy, CrewAI, ACP). Imported lazily."""

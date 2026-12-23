@@ -6,6 +6,7 @@ agent-fabric lint [--domains ref|dir ...] [--agents dir] [--schemas mod:MAP ...]
 agent-fabric catalog [--domains ref|dir ...] [--skills dir ...] [--no-discover]
 agent-fabric agents <config_dir>
 agent-fabric export-skills --out DIR [--domains ref|dir ...] [--skills dir ...]
+agent-fabric acp <config_dir>
 ```
 
 Installed domain packs (entry point ``agent_fabric.domains``) are loaded automatically; ``--no-discover`` turns that off, and ``--domains`` /
@@ -36,7 +37,7 @@ def _common(p: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     """Build the ``agent-fabric`` argument parser.
 
-    Subcommands: ``run``, ``lint``, ``catalog``, ``agents`` and ``export-skills``. Returned separately from `main` so it can be tested and
+    Subcommands: ``run``, ``lint``, ``catalog``, ``agents``, ``export-skills`` and ``acp``. Returned separately from `main` so it can be tested and
     used to generate the CLI reference.
     """
     ap = argparse.ArgumentParser(prog="agent-fabric", description="Spec-driven pipelines and agents over LiteLLM.")
@@ -82,6 +83,10 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--out", required=True, help="output directory (one <kebab-name>/SKILL.md per skill)")
     _common(export)
 
+    acp = sub.add_parser("acp", help="serve an agent tree to an ACP client over stdio; needs the 'acp' extra")
+    acp.add_argument("config", help="config dir (fabric.md + agents/*/AGENT.md) or fabric.md file")
+    _common(acp)
+
     return ap
 
 
@@ -97,13 +102,15 @@ def main(argv: list[str] | None = None) -> int:
 
     a = build_parser().parse_args(argv)
     plain = getattr(a, "plain", False)
-    console = Console(no_color=plain or not sys.stdout.isatty(), highlight=not plain)
+    # `acp` speaks JSON-RPC on stdout, so its messages go to stderr
+    console = Console(no_color=plain or not sys.stdout.isatty(), highlight=not plain, stderr=a.command == "acp")
     fn = {
         "run": commands.cmd_run,
         "lint": commands.cmd_lint,
         "catalog": commands.cmd_catalog,
         "agents": commands.cmd_agents,
         "export-skills": commands.cmd_export_skills,
+        "acp": commands.cmd_acp,
     }[a.command]
     try:
         return fn(a, console)
